@@ -1,3 +1,4 @@
+<img width="1519" height="902" alt="Screenshot 2026-12-25 192745" src="https://github.com/user-attachments/assets/18b2971b-fd4c-40af-8220-8db16e70e2d6" />
 # Alignator 2.1
 
 Astrofotos ausrichten und stapeln unter Linux und Windows. Ein Projekt von Sascha Pape, © 2026.

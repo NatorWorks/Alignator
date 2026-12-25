@@ -1,0 +1,203 @@
+ALIGNATOR - WAS SICH GEÄNDERT HAT
+Neueste Version zuerst.
+
+
+Version 2.1 (25.12.2026)
+------------------------
+
+Neu
+- Unter dem fertigen Bild stehen jetzt auch Kamera, Objektiv und verwendete Blende, soweit sie in den Dateien
+  stehen.
+
+KI-Maske, von Grund auf neu trainiert
+- Ein Teil der bisherigen Übungsbilder war falsch beschriftet: Himmel tief im Geäst galt als Boden. Das ist
+  behoben, und die Maske öffnet solche Lücken jetzt.
+- Das Netz sieht zusätzlich, wie stark jede Stelle von der Himmelsfarbe daneben abweicht.
+- Neues Übungsmaterial: 1200 neu beschriftete Szenen, angestrahlte Kräne, Gerüste, Masten und Blüten, 420 Ansichten
+  von Städten und Straßen, dazu Saschas Kirschbaum- und Kranserie.
+- Lupenrunde: Kleine Bilder werden für feine Zweige und Drähte vergrößert beurteilt.
+- Neue Regeln für helle Wände in Himmelsfarbe, dunkle Staubbänder der Milchstraße und alles unter dem Horizont.
+
+Gemessen an 63 neuen Szenen, die nicht zum Training gehörten (Version 2.0 -> 2.1):
+- Fehler im Mittel 3,7 % -> 1,9 %.
+- Klar erkennbare Zweige und Drähte übersehen: 8,9 % -> 4,2 % (mit halb durchsichtigen Pixeln 14,9 % -> 11,3 %).
+- Klar erkennbare schmale Lücken geschlossen: 21,7 % -> 8,3 % (mit halb durchsichtigen Pixeln 36,1 % -> 22,7 %).
+Gemessen an der Hälfte des Kirschbaums, die nicht zum Training diente:
+- Lücken zwischen den Blüten geschlossen: 56 % -> 4 %.
+Etwas schlechter: acht nächtliche Handyfotos, viele davon in der Stadt, 0,75 % -> 1,1 % falsche Pixel. Zu einem
+Teil sind das Lücken in Bäumen, die in der Vorlage fehlen, zum Teil echte Fehler bei Stadtlichtern und Booten.
+
+Milchstraße hervorheben
+- Der Schein farbiger Lampen wird nicht mehr mit verstärkt.
+- Keine farbigen Flecken mehr in schwach leuchtenden Himmelsteilen.
+
+Unverändert
+- Stapeln.
+
+
+Version 2.0 (25.12.2026)
+------------------------
+
+Alle drei eigenen KIs wurden neu trainiert, erstmals mit echten Landschaften: 1202 frei nutzbare
+360-Grad-Aufnahmen von Poly Haven und ambientCG (Lizenz CC0) und 266 echte Laubformen.
+
+KI-Maske
+- Feiner zwischen Zweigen, Blättern, Spalten und an Stromleitungen.
+- Gemessen an 42 echten Landschaften, die nicht zum Training gehörten: Fehler im Mittel 2,3 % statt 2,9 %, beim
+  typischen Bild 0,38 % statt 0,65 %. Fälschlich geschlossene schmale Lücken 43 % statt 49 %. Hier ist weiterhin am meisten Luft nach oben.
+- Dünne Zweige und Drähte: 9,6 % statt 10,2 % übersehen.
+- An acht echten Nachtfotos 0,75 % statt 0,77 % falsche Pixel.
+
+Milchstraße hervorheben
+- Verwechselt beleuchtete Wolken und Stadtlicht viel seltener mit der Milchstraße. Trainiert mit 4000 neuen
+  Himmeln mit echten Wolken und echten Horizonten.
+- Die Stärke bei gleicher Reglerstellung bleibt etwa wie bisher, hinter Wolkenlücken etwas kräftiger. Eine sehr
+  schwache Milchstraße dicht über dem Horizont fällt etwas zurückhaltender aus.
+
+KI-Entrauschen
+- Kennt jetzt auch echte Bildinhalte wie Laub, Fels und Gebäude. Restfehler dort 5 % kleiner, am Himmel 3 %
+  kleiner als bisher.
+
+Unverändert
+- Stapeln, Bedienung und alle Einstellungen.
+
+
+Version 1.9.1 (24.12.2026)
+--------------------------
+
+Geprüft
+- Wayland und X11 werden beide voll unterstützt: Menüs, Fenster, Maske malen, Mausrad, Regler, Zwischenablage
+  und Stapeln in echten Sitzungen beider Systeme bedient. Das passende System wählt Alignator selbst.
+
+Behoben
+- Alignator startete nicht, wenn das System fest "wayland" oder "xcb" vorgibt, die Sitzung aber das andere
+  benutzt. Jetzt wird automatisch gewechselt.
+- Die Pakete für Fedora und Debian/Ubuntu/Mint verlangen nun ausdrücklich die nötigen Systembibliotheken für
+  Wayland und X11. Auf schlanken Systemen konnten sie fehlen.
+- Unter X11 meldet sich das Fenster jetzt mit dem richtigen Namen, damit die Taskleiste es dem Symbol zuordnet.
+- Ohne grafische Sitzung erscheint eine verständliche Meldung statt eines Absturzes.
+
+
+Version 1.9 (24.12.2026)
+------------------------
+
+Neu
+- "Milchstraße hervorheben" wird von einer eigenen KI unterstützt. Sie erkennt, welcher Teil des
+  Himmelslichts Milchstraße ist. Wolken, Lichtglocken, Airglow und Polarlicht werden kaum noch mit angehoben.
+  Trainiert mit 3200 berechneten Nachthimmeln, geprüft an der echten Milchstraße (Himmelskarte des
+  ESA-Satelliten Gaia): mittlerer Fehler 5 % statt bisher 12 % der Himmelshelligkeit.
+- Findet die KI keine Milchstraße im Bild, wird nichts verändert, und das Protokoll sagt es.
+- Menüpunkt "Alignator deinstallieren ...": entfernt Programm, Starteintrag und Verknüpfungen, auf Wunsch
+  auch Einstellungen und geladene KI-Dateien. Unter Fedora, Debian, Ubuntu und Mint geht das auch mit einem
+  Rechtsklick auf das Programmsymbol.
+
+Geändert
+- "Milchstraße hervorheben" ist kräftiger: mittlere Stellung etwa 1,8-fach (vorher 1,5-fach), ganz rechts
+  etwa 2,6-fach (vorher knapp 2-fach). Staubbänder und Sternwolken treten deutlicher hervor.
+
+Behoben
+- Der Softwaremanager konnte Alignator nach der Installation nicht finden und nicht deinstallieren: Den
+  Paketen für Fedora und Debian/Ubuntu/Mint fehlte die nötige Beschreibungsdatei.
+- Beim Deinstallieren bleiben keine Programmreste mehr zurück. Unter Windows fragt das Deinstallieren, ob
+  auch die eigenen Einstellungen gelöscht werden sollen.
+
+Unverändert
+- Stapeln und KI-Maske.
+
+
+Version 1.8 (24.12.2026)
+------------------------
+
+Geändert
+- Die Angabe "Programmierer" ist entfernt. Im Fenster "Version" steht jetzt "Ein Projekt von Sascha Pape"
+  und unten "© 2026 Sascha Pape". Derselbe Hinweis steht dezent ganz unten im Menü.
+- Knopf "Buy me a Coffee": Der Satz sitzt jetzt genau in der Mitte. Das Tassen-Symbol davor hatte ihn
+  verschoben und ist entfernt.
+- "Milchstraße hervorheben" und die "Stärke" der Lichtverschmutzung stehen beim Programmstart immer ganz
+  links auf der niedrigsten Stufe (vorher in der Mitte). Dort sind beide ohne Wirkung.
+- Knopf "Vorher / Nachher": heißt jetzt "Vergleich Vorher" und, sobald er aktiviert ist,
+  "Vergleich Nachher".
+
+Unverändert
+- Stapeln, KI-Maske und alle übrigen Funktionen.
+
+
+Version 1.7 (24.12.2026)
+------------------------
+
+Neu
+- Nach dem Stapeln erscheint unter dem Bild eine Anzeige: wie viele Bilder gestapelt wurden und wie lang
+  die gesamte Belichtungszeit ist. Gezählt werden nur Aufnahmen, die wirklich im Ergebnis stecken.
+- "Bilder anzeigen" öffnet eine Liste aller Aufnahmen mit Belichtungszeit. Nicht verwendete Bilder sind
+  mit einem Kreuz gekennzeichnet.
+
+Unverändert
+- Stapeln, KI-Maske und alle übrigen Funktionen.
+
+
+Version 1.6 (24.12.2026)
+------------------------
+
+Verbessert
+- KI-Maske: Das eigene Netz ist fast doppelt so groß und wurde mit 1700 neuen, schwierigeren Szenen
+  weitertrainiert. Mittlerer Fehler auf acht echten Nachtfotos: 0,77 % (Version 1.5: 0,91 %).
+- Boden: keine hellen Krümel mehr in Laub, Fenstern, Beton oder Schildern.
+- Himmel: Linsenreflexe und sehr helle Sterne reißen keine Löcher mehr hinein, Abendwolken deutlich seltener.
+- Dichte kahle Kronen, Gittermasten, Netze: Die Lücken dazwischen werden jetzt als Himmel erkannt.
+- Angestrahlte Türme und Gebäude: weniger Fehlstellen, weil zwei KIs die dritte überstimmen können.
+- "Milchstraße hervorheben" wirkt kräftiger: bei mittlerer Stellung etwa die Hälfte mehr (vorher ein
+  Drittel), ganz rechts knapp das Doppelte (vorher knapp zwei Drittel mehr).
+
+Geändert
+- Adresse im Fenster "Version" entfernt.
+- "Buy me a Coffee" führt weiterhin zu PayPal (sascha.pape@gmx.net).
+
+Neu
+- Diese Datei. Sie liegt jeder Version bei.
+
+Entfallen
+- Paket für Debian mit 32 Bit. Das Windows-Setup enthält weiterhin 32 und 64 Bit.
+
+Unverändert
+- Das Stapeln selbst: Ohne Maske ist das Ergebnis Bit für Bit gleich wie in 1.5, mit Maske sind
+  Rauschen und Sternschärfe gleich.
+
+Bekannte Grenzen
+- Kleine dunkle Abendwolken können noch als Boden gelten; bei Gitterwerk vor hellen Wolken (Riesenrad)
+  fehlen teils noch Lücken. Mit "Maske löschen" lässt sich das übermalen.
+- Mit genauer KI-Maske dauert das Stapeln etwa 2 Sekunden länger.
+
+
+Version 1.5 (23.12.2026)
+------------------------
+- Neu: Fenster "Exif-Daten" mit Kamera, Objektiv, ISO, Weißabgleich, Verschlusszeit und gesamter
+  Belichtungszeit des gestapelten Bilds.
+- Neu: mehrere RAW-Konverter, Format je Programm einstellbar.
+- Verbessert: KI-Maske weiter trainiert, einzelne Seile und Äste, kleine Himmelslücken bleiben offen.
+- Geändert: Spendenknopf heißt "Buy me a Coffee".
+
+Version 1.4 (23.12.2026)
+------------------------
+- Neu: Mehrere KIs bestimmen gemeinsam die Himmelsmaske (Menüpunkt "KI-Maske: höchste Genauigkeit").
+- Neu: Die KI lernt aus den eigenen Maskenkorrekturen.
+- Geändert: Milchstraße sanfter hervorgehoben, ohne sichtbare Maskenkante.
+- Geändert: mehr Abstand zwischen Knöpfen und Fortschrittsbalken.
+
+Version 1.3 (23.12.2026)
+------------------------
+- Behoben: Grafikkarte wurde unter Linux nicht benutzt. Karte und Prozessor arbeiten jetzt gemeinsam.
+- Behoben: Dateiauswahl für den RAW-Konverter war auf hellem Hintergrund nicht lesbar.
+
+Version 1.2 (23.12.2026)
+------------------------
+- Neu: Milchstraße bleibt beim Entfernen der Lichtverschmutzung erhalten und lässt sich hervorheben.
+- Neu: Übergabe des fertigen Bilds an den eigenen RAW-Konverter.
+- Neu: Knopf zum Laden aller KI-Inhalte.
+
+Version 1.1 (23.12.2026)
+------------------------
+- Neu: Farbthemen hell und dunkel, Englisch, KI-Entrauschen, aktuelle RAW-Formate, Spendenknopf, Flatpak.
+
+Version 1.0
+-----------
+- Erste Version unter dem Namen Alignator (vorher Sternstapler).

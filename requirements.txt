@@ -1,0 +1,8 @@
+numpy
+opencv-python-headless
+tifffile
+pillow
+certifi
+lensfunpy
+wgpu
+PySide6-Essentials

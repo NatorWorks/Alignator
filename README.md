@@ -119,23 +119,7 @@ KI-Unterstützung (Claude) geschrieben.
 
 Über jede Spende freut sich Sascha Pape: PayPal sascha.pape@gmx.net. Der Erlös fließt in dieses Projekt.
 
-## Stand der Tests
 
-- Automatische Tests (`python3 -m pytest tests`, `python3 tests/gui_check.py`), dazu eine echte
-  Serie aus 10 Nikon-RAWs (Sterne von der ISS aus, Testdaten des Projekts rawpy) und 70 RAW-Dateien von Canon,
-  Nikon, Sony, Fujifilm, Olympus/OM System, Panasonic, Pentax, Samsung, Sigma, Leica, Ricoh und DJI.
-- GPU-Rechnung mit einem Vulkan-Softwaretreiber geprüft, nicht auf echten Grafikkarten.
-- Milchstraße gemessen an einer künstlichen RAW-Serie mit bekanntem Inhalt, nicht an echten Milchstraßen-Serien.
-- Übergabe geprüft mit darktable 4.6 und RawTherapee 5.10 unter Linux. Lightroom, Capture One und andere
-  Windows-Programme wurden nicht getestet.
-- Download der großen Himmelserkennung mit einer Attrappe geprüft, nicht mit der echten Datei.
-- Maske geprüft an acht echten Nachtfotos mit Referenzmaske (Google, sky-optimization), die nicht zum Training
-  gehörten: 0,03 bis 2,3 % falsche Pixel, im Mittel 1,1 %. Regeln und Auswahl des Netzes wurden
-  an diesen Fotos abgestimmt, ganz unabhängig ist die Zahl also nicht.
-- Dazu 63 Ansichten aus Panoramen, die vom Training ausgeschlossen waren: Fehler im Mittel 1,9 %, typisch 0,38 %.
-  Auch hiernach wurden Netz und Regeln ausgewählt.
-- Das Flatpak ist gebaut, aber nicht installiert getestet.
-- Windows unter Wine, deb auf Ubuntu 24.04, rpm nur entpackt und gestartet.
 
 ## Fremdbestandteile
 

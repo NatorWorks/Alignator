@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Alignator
+Comment=Astrofotos stapeln
+Comment[en]=Stack astrophotos
+Exec=/usr/bin/alignator
+Icon=alignator
+Terminal=false
+Categories=Graphics;Photography;
+Keywords=Astro;Stacking;Milchstraße;Startrails;Milky Way;
+StartupWMClass=alignator
+Actions=deinstallieren;
+
+[Desktop Action deinstallieren]
+Name=Deinstallieren …
+Name[en]=Uninstall …
+Exec=/usr/bin/alignator --deinstallieren

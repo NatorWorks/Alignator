@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>@ID@</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Alignator</name>
+  <summary>Align and stack astrophotos</summary>
+  <summary xml:lang="de">Astrofotos ausrichten und stapeln</summary>
+  <developer id="net.gmx.sascha_pape">
+    <name>Sascha Pape</name>
+  </developer>
+  <description>
+    <p>Alignator aligns star images and stacks them into one low-noise picture. The ground stays sharp in landscape shots taken from a fixed tripod.</p>
+    <p xml:lang="de">Alignator richtet Sternaufnahmen aus und stapelt sie zu einem rauscharmen Bild. Bei Landschaftsaufnahmen vom festen Stativ bleibt der Boden scharf.</p>
+    <ul>
+      <li>Milky Way landscapes, tracked shots and star trails</li>
+      <li xml:lang="de">Milchstraßen-Landschaften, nachgeführte Aufnahmen und Startrails</li>
+      <li>RAW files from all major camera makers, with optional lens correction</li>
+      <li xml:lang="de">RAW-Dateien aller großen Kamerahersteller, auf Wunsch mit Objektivkorrektur</li>
+      <li>Sky mask and denoising with local AI models, optional GPU support</li>
+      <li xml:lang="de">Himmelsmaske und Entrauschen mit lokalen KI-Modellen, auf Wunsch mit der Grafikkarte</li>
+      <li>Saves TIFF, FITS, JPEG, PNG and DNG</li>
+      <li xml:lang="de">Speichert TIFF, FITS, JPEG, PNG und DNG</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">@ID@.desktop</launchable>
+  <url type="donation">https://www.paypal.com/cgi-bin/webscr?cmd=_donations&amp;business=sascha.pape%40gmx.net&amp;item_name=Alignator&amp;currency_code=EUR</url>
+  <categories>
+    <category>Graphics</category>
+    <category>Photography</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@VERSION@" date="2026-12-25">
+      <description>
+        <p>Newly trained sky mask: opens gaps between branches and blossoms, finds lit cranes and scaffolding. Shows camera, lens and aperture.</p>
+        <p xml:lang="de">Neu trainierte Maske: öffnet Lücken zwischen Zweigen und Blüten, erkennt angestrahlte Kräne und Gerüste. Zeigt Kamera, Objektiv und Blende.</p>
+      </description>
+    </release>
+    <release version="2.0" date="2026-12-25">
+      <description>
+        <p>All AI networks retrained with real landscapes: finer sky mask, better Milky Way detection, gentler denoising.</p>
+        <p xml:lang="de">Alle KIs mit echten Landschaften neu trainiert: feinere Maske, bessere Milchstraßen-Erkennung, schonenderes Entrauschen.</p>
+      </description>
+    </release>
+    <release version="1.9.1" date="2026-12-24">
+      <description>
+        <p>Starts reliably under both Wayland and X11.</p>
+        <p xml:lang="de">Startet zuverlässig unter Wayland und X11.</p>
+      </description>
+    </release>
+    <release version="1.9" date="2026-12-24">
+      <description>
+        <p>Milky Way enhancement with its own AI model, clean uninstalling, visible in software managers.</p>
+        <p xml:lang="de">Milchstraße hervorheben mit eigener KI, sauberes Deinstallieren, im Softwaremanager sichtbar.</p>
+      </description>
+    </release>
+    <release version="1.8" date="2026-12-24">
+      <description>
+        <p>New author credit in the menu and in the version window.</p>
+        <p xml:lang="de">Neuer Hinweis auf den Urheber im Menü und im Fenster „Version“.</p>
+      </description>
+    </release>
+    <release version="1.7" date="2026-12-24">
+      <description>
+        <p>Shows the number of stacked images and the total exposure time after stacking.</p>
+        <p xml:lang="de">Zeigt nach dem Stapeln die Anzahl der gestapelten Bilder und die gesamte Belichtungszeit.</p>
+      </description>
+    </release>
+    <release version="1.6" date="2026-12-24">
+      <description>
+        <p>More reliable AI mask with lens flares, clouds, bare trees and lit buildings, stronger Milky Way enhancement.</p>
+        <p xml:lang="de">Zuverlässigere KI-Maske bei Linsenreflexen, Wolken, kahlen Bäumen und angestrahlten Gebäuden, kräftigeres Hervorheben der Milchstraße.</p>
+      </description>
+    </release>
+    <release version="1.5" date="2026-12-23">
+      <description>
+        <p>Exif window with total exposure time, several RAW converters, much finer AI mask for ropes, branches and gaps.</p>
+        <p xml:lang="de">Exif-Fenster mit gesamter Belichtungszeit, mehrere RAW-Konverter, deutlich feinere KI-Maske bei Seilen, Ästen und Lücken.</p>
+      </description>
+    </release>
+    <release version="1.4" date="2026-12-23">
+      <description>
+        <p>Several AIs work together on a precise sky mask, learning from mask corrections, gentler Milky Way enhancement without visible edges, clearer button spacing.</p>
+        <p xml:lang="de">Mehrere KIs bestimmen gemeinsam eine genaue Himmelsmaske, Lernen aus Maskenkorrekturen, sanfteres Hervorheben der Milchstraße ohne sichtbare Kante, klarere Abstände.</p>
+      </description>
+    </release>
+    <release version="1.3" date="2026-12-23">
+      <description>
+        <p>Graphics card and processor now work together, automatic graphics card setup, file dialogs readable with every color theme.</p>
+        <p xml:lang="de">Grafikkarte und Prozessor arbeiten jetzt gemeinsam, automatische Einrichtung der Grafikkarte, Dateiauswahl in jedem Farbthema lesbar und auf Deutsch.</p>
+      </description>
+    </release>
+    <release version="1.2" date="2026-12-23">
+      <description>
+        <p>Milky Way survives light pollution removal and can be enhanced, cleaner horizon, direct hand-over to a RAW converter.</p>
+        <p xml:lang="de">Milchstraße bleibt beim Entfernen von Lichtverschmutzung erhalten und lässt sich hervorheben, sauberer Horizont, direkte Übergabe an den RAW-Konverter.</p>
+      </description>
+    </release>
+    <release version="1.1" date="2026-12-23">
+      <description>
+        <p>Color themes, English language, AI denoising, newest RAW formats.</p>
+        <p xml:lang="de">Farbthemen, englische Sprache, KI-Entrauschen, neueste RAW-Formate.</p>
+      </description>
+    </release>
+  </releases>
+</component>

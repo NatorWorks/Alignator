@@ -215,6 +215,56 @@ def lattice(r, h, w):
     return m, tone.astype(np.float32) * np.exp(r.uniform(-3, 1.3)) * (1 + 0.3 * fractal(r, h, w, 40))[..., None]
 
 
+def branches(r, h, w):
+    """Kahle Bäume, Sträucher und ins Bild hängende Äste bis zu feinsten Zweigen: (Deckung, Farbe)."""
+    q = 4
+    m = np.zeros((h * q, w * q), np.uint8)
+    parts = []
+
+    def grow(p, angle, length, width, depth):
+        steps = 4  # leicht gebogene Äste
+        bend = r.normal(0, 0.22)
+        for i in range(steps):
+            e = p + np.array([np.cos(angle), np.sin(angle)]) * length / steps
+            parts.append((p, e, width * (1 - 0.08 * i)))
+            p, angle = e, angle + bend / steps + r.normal(0, 0.06)
+            if depth and i and r.random() < 0.55:  # Seitenzweige
+                side = r.choice((-1, 1)) * r.uniform(0.4, 1.1)
+                grow(p, angle + side, length * r.uniform(0.35, 0.7), width * r.uniform(0.35, 0.6), depth - 1)
+        if depth:
+            for _ in range(2):
+                grow(p, angle + r.normal(0, 0.4), length * r.uniform(0.6, 0.85), width * r.uniform(0.55, 0.8), depth - 1)
+
+    kind = r.random()
+    for _ in range(1 if kind < 0.6 else int(r.integers(2, 6))):
+        size = r.uniform(0.25, 1.1) * h * (1 if kind < 0.6 else 0.45)
+        if kind < 0.35 or kind >= 0.6:  # stehender Baum oder Strauch
+            grow(np.array([r.uniform(-0.1, 1.1) * w, r.uniform(0.7, 1.15) * h]), -np.pi / 2 + r.normal(0, 0.15),
+                 size * 0.3, size * r.uniform(0.012, 0.045), int(r.integers(4, 6)))
+        else:  # Ast vom Bildrand
+            left = r.random() < 0.5
+            grow(np.array([-5.0 if left else w + 5.0, r.uniform(-0.1, 0.7) * h]), (0 if left else np.pi) + r.normal(0, 0.5),
+                 size * 0.35, size * r.uniform(0.01, 0.03), int(r.integers(3, 6)))
+    least = r.uniform(0.35, 1.3)  # die feinsten Zweige sind oft schmaler als ein Pixel
+    for p, e, width in parts:
+        cv2.line(m, tuple(int(v * q) for v in p), tuple(int(v * q) for v in e), 255, max(1, round(max(width, least) * q)), cv2.LINE_AA)
+    m = cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+    tone = np.array([(1, 0.85, 0.7), (0.8, 0.9, 0.7), (1, 0.7, 0.45), (0.8, 0.85, 1)][r.integers(4)]) * colour(r, 0.15)
+    level = np.exp(r.uniform(-4, -1) if r.random() < 0.6 else r.uniform(-1, 1.2))  # Schattenriss oder angestrahlt
+    return m, tone.astype(np.float32) * level * (1 + 0.4 * fractal(r, h, w, 30))[..., None]
+
+
+def wires(r, h, w):
+    """Stromleitungen mit Masten, dazu mitunter Laub."""
+    from masken_szenen import foliage, power_lines
+    m = np.zeros((h, w), np.float32)
+    power_lines(r, m, h, w)
+    if r.random() < 0.3:
+        foliage(r, m, h, w)
+    tone = colour(r, 0.15) * np.exp(r.uniform(-4, -0.5) if r.random() < 0.75 else r.uniform(-0.5, 0.8))
+    return np.clip(m, 0, 1), np.float32(tone) * np.ones((h, w, 1), np.float32)
+
+
 def night(r, img, a, S, G):
     """Setzt die Landschaft vor einen anderen Himmel und beleuchtet sie neu."""
     h, w = a.shape
@@ -245,8 +295,9 @@ def night(r, img, a, S, G):
     if r.random() < 0.3:  # Lampenlicht von einer Seite
         c = r.uniform(0, 1, 2) * (w, h)
         front = front * (1 + r.uniform(1, 12) * np.exp(-((xx - c[0]) ** 2 + (yy - c[1]) ** 2) / (2 * (r.uniform(0.1, 0.4) * w) ** 2)))[..., None]
-    if r.random() < 0.3:
-        cover, tone = lattice(r, h, w)
+    kind = r.random()
+    if kind < 0.65:
+        cover, tone = (branches if kind < 0.32 else wires if kind < 0.46 else lattice)(r, h, w)
         cover = cover[..., None]
         soft = (1 - a)[..., None]
         front = (front * soft * (1 - cover) + tone * cover) / np.maximum(soft * (1 - cover) + cover, 1e-4)

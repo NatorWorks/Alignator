@@ -1,10 +1,14 @@
 # 32-Bit-Windows: PyQt5 statt PySide6, eigenes LibRaw, kein Lensfun
-numpy
-opencv-python-headless
-tifffile
-pillow
-certifi
-wgpu
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+tifffile==2026.12.12
+pillow==13.0.0
+certifi==2026.11.20
+wgpu==0.33.0
+rendercanvas==3.1.2
+cffi==2.1.1
+pycparser==3.12
 # 5.15.12 stürzt mit Qt 5.15.2 beim Start sporadisch ab
 PyQt5==5.15.11
 PyQt5-Qt5==5.15.2
+PyQt5-sip==12.20.2

@@ -345,7 +345,7 @@ dialogs.show_howto(w)
 assert w.author_action.text() == "Ein Projekt von Sascha Pape  ·  © 2026"
 dialogs.show_version(w, gui.ICON)
 w.show_performance()
-w.found_updates = {"program": dict(version="1.1", notes="Neu: <b>schneller</b>"), "model": None}
+w.found_updates = {"program": dict(version="99.1", notes="Neu: <b>schneller</b>"), "model": None, "newest": "99.1", "note": ""}
 w.show_updates()
 dialogs.show_donate(w)
 assert "sascha.pape%40gmx.net" in dialogs.donate_url()

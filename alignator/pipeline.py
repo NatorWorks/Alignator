@@ -1,8 +1,10 @@
 """Gesamter Ablauf vom Einlesen bis zur fertigen Datei."""
+import gc
 import json
 import os
 import shutil
 import subprocess
+import sys
 import time
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
@@ -345,7 +347,9 @@ class Pipeline:
             else:
                 gain = f.t.flux_ratio
         bg = np.median(img[::8, ::8][sky_sel], axis=0) * gain
-        return img * np.float32(gain) + (ref_bg - bg).astype(np.float32), float(gain)
+        img *= np.float32(gain)  # an Ort und Stelle, spart eine Kopie des ganzen Bilds
+        img += (ref_bg - bg).astype(np.float32)
+        return img, float(gain)
 
     def _place(self, f, img, target, scale=1.0):
         """Bild in die Lage des (korrigierten) Basisbilds bringen: (uint16-Bild, Gültigkeit)."""
@@ -504,6 +508,12 @@ class Pipeline:
                 self._protect_horizon(heaven, frames, use, mask, scale, workers)
             else:
                 self.log(f"{len(use)} Bilder werden gestapelt …")
+            if sys.maxsize < 2 ** 32:  # 32 Bit: Platz im engen Adressraum schaffen
+                with self._recent_lock:
+                    self._recent.clear()
+                    self._recent_bytes = 0
+                self._mask_cache = None
+                gc.collect()
             result = self._combine(heaven, use, weights, None, (0.80 if freeze else 0.68, 0.93))
             if freeze:
                 m = mask
@@ -513,7 +523,10 @@ class Pipeline:
                 missing = np.isnan(result)
                 result[missing] = soil[missing]
                 m = m[:, :, None]
-                result = result * m + soil * (1 - m)
+                result *= m  # an Ort und Stelle: jede Kopie kostet bei 20 Megapixeln 240 MB
+                soil *= 1 - m
+                result += soil
+                del soil
         missing = np.isnan(result)
         if missing.any():
             fill = ref if scale == 1.0 else cv2.resize(ref, (W, H), interpolation=cv2.INTER_CUBIC)

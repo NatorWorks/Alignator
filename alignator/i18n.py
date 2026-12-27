@@ -158,9 +158,19 @@ Rotlicht (Nachtsicht) = Red light (night vision)
 Tageslicht = Daylight
 Schiefer = Slate
 Salbei = Sage
+Polarstern = Pole star
+Türkis = Turquoise
+Bernstein = Amber
+Magenta = Magenta
+Rubin = Ruby
+Moos = Moss
+Tiefschwarz (OLED) = Pure black (OLED)
+Himmelblau = Sky blue
+Rosé = Rosé
+Mint = Mint
+Aprikose = Apricot
 Lavendel = Lavender
 Sand = Sand
-Dieses Projekt unterstützen = Support this project
 Mit PayPal spenden = Donate with PayPal
 Adresse kopieren = Copy address
 Adresse kopiert. = Address copied.
@@ -257,7 +267,6 @@ Ausgabe muss TIFF, FITS, JPEG, PNG oder DNG sein. = Output must be TIFF, FITS, J
 Abweichende Bildgröße: {} = Different image size: {}
 Der Update-Server meldet Fehler {}. = The update server reports error {}.
 Update installiert. Bitte Alignator neu starten. = Update installed. Please restart Alignator.
-Das Setup wurde gestartet. Bitte Alignator jetzt schließen. = Setup has been started. Please close Alignator now.
 Unsichere Update-Adresse abgelehnt. = Insecure update address rejected.
 Zu diesem Update fehlt die Prüfsumme – aus Sicherheitsgründen abgebrochen. = This update has no checksum – cancelled for security reasons.
 Keine Verbindung zum Update-Server. = No connection to the update server.
@@ -265,7 +274,28 @@ Die geladene Datei ist beschädigt (Prüfsumme falsch). = The downloaded file is
 Das neue KI-Modell lässt sich nicht laden und wurde verworfen. = The new AI model cannot be loaded and was discarded.
 Die Installation wurde nicht freigegeben. Die Datei liegt hier: {} = The installation was not authorized. The file is here: {}
 Installation fehlgeschlagen: {} = Installation failed: {}
-Das Projekt gibt es nicht oder es hat noch keine Veröffentlichung. = The project does not exist or has no release yet.
+Dieses GitHub-Projekt gibt es nicht oder es ist nicht öffentlich. = This GitHub project does not exist or is not public.
+GitHub nimmt gerade keine weiteren Abfragen an. Bitte in einer Stunde noch einmal versuchen. = GitHub is not accepting more requests right now. Please try again in an hour.
+In dem GitHub-Projekt ist noch kein Installationspaket veröffentlicht. = The GitHub project has not published an installation package yet.
+Für deine Art der Installation liegt dort noch kein Paket. = There is no package for your kind of installation yet.
+Alignator läuft hier ohne Installationspaket. Bitte die neue Version von Hand laden. = Alignator is running without an installation package here. Please download the new version by hand.
+Die neue Version liegt hier: {}. Zum Einspielen im Terminal: {} = The new version is here: {}. To install it, run in a terminal: {}
+Update geladen. Es wird beim Schließen von Alignator eingespielt. = Update downloaded. It will be installed when Alignator closes.
+Hier fehlt pkexec für die Freigabe. Bitte im Terminal ausführen: {} = pkexec is missing here. Please run in a terminal: {}
+Jetzt aktualisieren = Update now
+Alignator neu starten = Restart Alignator
+Updates automatisch einspielen = Install updates automatically
+AppImage und Windows aktualisieren sich dann von selbst. Bei deb und rpm fragt das System vorher nach deinem Passwort. = AppImage and Windows then update by themselves. With deb and rpm the system asks for your password first.
+Quelle auf GitHub = Source on GitHub
+Im Browser öffnen = Open in browser
+name/projekt = name/project
+Alignator {} ist da = Alignator {} is here
+Installiert: Alignator {} = Installed: Alignator {}
+Installiert ist Version {}. = Version {} is installed.
+Neueste Version auf GitHub: {} = Latest version on GitHub: {}
+Suche nach Updates … = Checking for updates …
+Wird geladen und eingespielt … = Downloading and installing …
+Alignator {} ist eingespielt und startet beim nächsten Mal. = Alignator {} is installed and will start next time.
 Update abgebrochen. = Update cancelled.
 ⇩  KI-Inhalte laden und installieren = ⇩  Download and install AI content
 ✓  KI-Inhalte installiert = ✓  AI content installed
@@ -438,13 +468,14 @@ very happy if you bought me a coffee: any donation is welcome, no matter how lar
 <p>Clear skies!<br>Sascha Pape</p>
 """
 
-PARTS_EN = """Contains: Python (PSF), Qt (LGPLv3), OpenCV (Apache 2.0), numpy (BSD), LibRaw (LGPL 2.1), \
+PARTS_EN = """Contains: Python (PSF), Qt (LGPLv3), OpenCV (Apache 2.0) with FFmpeg (LGPL 2.1), numpy (BSD), LibRaw (LGPL 2.1), \
 Lensfun (LGPLv3, data CC BY-SA 3.0), wgpu (MIT/Apache 2.0), tifffile (BSD), Pillow (MIT-CMU), the AI model \
 “skyseg” by xiongzhu666 (MIT), “BiSeNet” by CoinCheung (MIT, trained with COCO-Stuff) and networks of its own \
 for masks, Milky Way and denoising (trained among others with CC0 panoramas from Poly Haven and ambientCG). Parts of the code were written with AI \
 assistance.
 
-Licence: GPL-3.0-or-later (file LICENSE in the program folder)"""
+Licence: GPL-3.0-or-later (file LICENSE in the program folder). All licences and source code addresses: file QUELLEN \
+and folder lizenzen in the program folder."""
 
 
 def _load():

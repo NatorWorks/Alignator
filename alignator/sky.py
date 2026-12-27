@@ -1,4 +1,6 @@
 """Himmelsmasken: komplett, Grenzlinie, gemalt oder automatisch. 1 = Himmel, 0 = Boden."""
+import sys
+
 import cv2
 import numpy as np
 
@@ -187,10 +189,10 @@ def _zone(p, reach):
     return (cv2.dilate(b, k) != cv2.erode(b, k)) | (cv2.dilate(unsure, np.ones((9, 9), np.uint8)) > 0)
 
 
-def _tiles(t, p, zone, check):
+def _tiles(t, p, broad, zone, check):
     """Zieht die Kanten in Kacheln nach; gerechnet wird nur, wo es Kanten gibt.
 
-    Hier zählt nur noch das gemeinsame Urteil, sonst kämen Fehler einer einzelnen KI wieder herein.
+    Das Lupen-Netz bessert die bisherige Maske aus; die breite KI sagt ihm, in was für einer Gegend es ist.
     """
     h, w = p.shape
     n, step = ai.TILE, ai.TILE - 128
@@ -205,11 +207,11 @@ def _tiles(t, p, zone, check):
             if not zone[part].any():
                 continue
             check()
-            cut = [v[part] for v in (t, p, p, off)]
+            cut = [v[part] for v in (t, p, broad, off)]
             th, tw = cut[1].shape
             if (th, tw) != (n, n):  # Bild kleiner als eine Kachel
                 cut = [cv2.copyMakeBorder(v, 0, n - th, 0, n - tw, cv2.BORDER_REFLECT_101) for v in cut]
-            out = ai.foreground_net(*cut)[:th, :tw]
+            out = ai.foreground_net(*cut, net=ai.LENS)[:th, :tw]
             total[part] += out * window[:th, :tw]
             weight[part] += window[:th, :tw]
     return np.where(zone & (weight > 0), total / np.maximum(weight, 1e-6), p)
@@ -220,7 +222,14 @@ def _follow_edges(img, p):
     guide = np.sqrt(np.clip(img.mean(axis=2), 0, None))
     guide = (guide / max(float(np.percentile(guide[::4, ::4], 99)), 1e-5)).astype(np.float32)
     radius = max(2, round(max(p.shape) / 1500))
-    fine = np.clip(guided_filter(guide, p, radius, 4e-4), 0, 1)
+    if sys.maxsize < 2 ** 32:  # 32 Bit: in Streifen, sonst reicht der Adressraum bei großen Bildern nicht
+        fine, edge, step = np.empty_like(p), 2 * radius + 2, 512
+        for y in range(0, len(p), step):
+            a, b = max(0, y - edge), min(len(p), y + step + edge)
+            fine[y:y + step] = guided_filter(guide[a:b], p[a:b], radius, 4e-4)[y - a:y - a + step]
+        np.clip(fine, 0, 1, out=fine)
+    else:
+        fine = np.clip(guided_filter(guide, p, radius, 4e-4), 0, 1)
     return np.where(_zone(p, 2 * radius), np.clip((fine - 0.5) * 1.25 + 0.5, 0, 1), p).astype(np.float32)
 
 
@@ -290,7 +299,7 @@ def sky_offset(t, p):
     size = (max(8, p.shape[1] // f), max(8, p.shape[0] // f))
     main = np.isin(labels, large).astype(np.float32)
     weight = cv2.resize(main, size, interpolation=cv2.INTER_AREA)
-    seen = cv2.resize(t * main[:, :, None], size, interpolation=cv2.INTER_AREA)
+    seen = np.dstack([cv2.resize(t[:, :, i] * main, size, interpolation=cv2.INTER_AREA) for i in range(3)])  # sparsam
     value, total = np.zeros_like(seen), np.zeros(seen.shape[:2], np.float32)
     for sigma in (4, 16, 64, 200):
         share = _blur(weight, sigma)
@@ -363,6 +372,15 @@ def _settle_patches(p, broad, first):
             wrong = (share > 4e-4) & (wide < 0.15) & (whole < 0.52 + 0.4 * np.clip(share / 0.012, 0, 1) * (share < 0.03))
         else:
             wrong = (wide > 0.45) & (whole > 0.5) & (near > 0.25 - 0.03 * (area > 0.004 * p.size)) & (area < 0.15 * p.size)
+            wrong[0] = False
+            k = 2 * round(max(p.shape) / 600) + 3
+            thick = cv2.morphologyEx(patch.astype(np.uint8), cv2.MORPH_OPEN, np.ones((k, k), np.uint8))
+            thin = np.bincount(labels.ravel(), thick.ravel(), n) <= 0.3 * area
+            lines = wrong & thin
+            if lines.sum() < 600 or area[lines].sum() < 0.005 * p.size:
+                wrong &= ~lines  # Gitter, Drähte und Zweige bleiben
+            else:  # Hunderte Krümel im Himmel sind Staub und Bildrauschen, auch die weniger eindeutigen
+                wrong |= thin & (wide > 0.4) & (whole > 0.15) & (near > 0.25)
         wrong[0] = False
         zone = cv2.dilate(wrong[labels].astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
         zone &= wrong[labels] | ~patch  # Nachbarflecken derselben Art bleiben unberührt
@@ -390,24 +408,25 @@ def _below_horizon(t, p, broad, limit):
     return np.minimum(p, np.maximum(limit, fits)).astype(np.float32)
 
 
-def _sharpen(img, t, p, check, reach=24, trust=None, broad=None, limit=None):
+def _sharpen(img, t, p, check, reach=24, trust=None, broad=None, limit=None, finest=3072):
     """Verfeinert eine Maske über mehrere Größen bis zur vollen Auflösung. trust: Urteil der ersten Runde.
 
     Kleine Bilder werden dafür bis zu zweifach vergrößert: Zweige und Drähte von ein, zwei Pixeln Breite trifft
     das Netz unter der Lupe deutlich besser.
     """
     h, w = img.shape[:2]
-    start, first, done = p, p if trust is None else trust, 0
-    for longest in (1536, 3072):
+    start, first, sizes = p, p if trust is None else trust, []
+    for longest in (1536, finest):
         s = min(2.0, longest / max(h, w))
-        size = (max(1, round(w * s)), max(1, round(h * s)))
-        if size[0] <= 1.14 * done:
-            break
-        done = size[0]
-        last = size
-        small = np.clip(cv2.resize(t, size, interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC), 0, 1)
+        if not sizes or w * s > 1.14 * sizes[-1][0]:
+            sizes.append((max(1, round(w * s)), max(1, round(h * s))))
+    last, done = sizes[-1], sizes[-1][0]
+    for size in sizes:
+        small = np.clip(cv2.resize(t, size, interpolation=cv2.INTER_AREA if size[0] < w else cv2.INTER_CUBIC), 0, 1)
         p = cv2.resize(p, size, interpolation=cv2.INTER_LINEAR)
-        p = 0.25 * p + 0.75 * _tiles(small, p, _zone(p, reach), check)  # die genauere Größe zählt mehr
+        wide = p if broad is None else cv2.resize(broad, size, interpolation=cv2.INTER_LINEAR)
+        fine = _tiles(small, p, wide, _zone(p, reach), check)
+        p = fine if size == last else 0.25 * p + 0.75 * fine  # am Ende zählt nur noch die genaueste Größe
         p = _without_specks(small, p, cv2.resize(first, size, interpolation=cv2.INTER_LINEAR))
     if limit is not None:
         broad, limit, first = (cv2.resize(v, last, interpolation=cv2.INTER_LINEAR) for v in (broad, limit, start))
@@ -424,11 +443,14 @@ def judgements(img):
     small = cv2.resize(img, (max(1, round(w * s)), max(1, round(h * s))), interpolation=cv2.INTER_AREA)
     sharp, broad = np.clip(ai.sky_probability(small), 0, 1), ai.broad_probability(small)
     t = ai.tone(small)
-    return t, broad, sharp, _whole(t, sharp, broad)
+    first = _whole(t, sharp, broad)
+    if sys.maxsize < 2 ** 32:
+        ai.free()  # 32 Bit: nur 2 GB Adressraum, die Netze der ersten Runde werden nicht mehr gebraucht
+    return t, broad, sharp, first
 
 
 def fine_mask(img, evidence=None, cache=None, reach=0.0, check=lambda: None, rough=False):
-    """Himmelsmaske aus drei KIs, dem Gelernten und (optional) der Sternbewegung, in voller Auflösung.
+    """Himmelsmaske aus vier KIs, dem Gelernten und (optional) der Sternbewegung, in voller Auflösung.
 
     Die Urteile stehen in cache; img darf danach ein anderes, rauschärmeres Bild derselben Szene sein.
     rough: nur die erste Runde, für den Anfang des Stapelns.
@@ -450,8 +472,18 @@ def fine_mask(img, evidence=None, cache=None, reach=0.0, check=lambda: None, rou
         p = np.where(changed, cv2.GaussianBlur(corrected.astype(np.float32), (0, 0), 1), p).astype(np.float32)
     if rough:
         return cv2.resize(p, img.shape[1::-1], interpolation=cv2.INTER_LINEAR)
-    return _sharpen(img, ai.tone(img), p, check, trust=np.maximum(broad, changed * p),
-                    broad=broad, limit=np.where(changed, 1, _surely_ground(broad, sharp)).astype(np.float32))
+    given = dict(trust=np.maximum(broad, changed * p), broad=broad,
+                 limit=np.where(changed, 1, _surely_ground(broad, sharp)).astype(np.float32))
+    t = ai.tone(img)
+    if max(t.shape) > 3072:  # feiner wird nicht gerechnet
+        t = cv2.resize(t, None, fx=3072 / max(t.shape), fy=3072 / max(t.shape), interpolation=cv2.INTER_AREA)
+    try:
+        return _sharpen(img, t, p, check, **given)
+    except (MemoryError, cv2.error) as problem:
+        if isinstance(problem, cv2.error) and problem.code != cv2.Error.StsNoMem:
+            raise
+    ai.free()  # Speicher reicht nicht: eine Stufe gröber statt abzubrechen
+    return _sharpen(img, t, p, check, finest=1536, **given)
 
 
 def refine_painted(img, mask, check=lambda: None):

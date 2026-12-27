@@ -65,7 +65,10 @@ def encode_plane(img, plane):
 
 
 def decode(data):
-    return (data.astype(np.float32) - np.float32(PEDESTAL)) * np.float32(1 / SCALE)
+    out = data.astype(np.float32)
+    out -= np.float32(PEDESTAL)
+    out *= np.float32(1 / SCALE)
+    return out
 
 
 def _pointers(arrays):

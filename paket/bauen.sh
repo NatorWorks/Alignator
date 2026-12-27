@@ -111,7 +111,7 @@ linux_baum() { # einmal für AppImage, deb und rpm
     [ "$(printf '%s\nGLIBC_2.35\n' "$neu" | sort -V | tail -1)" = GLIBC_2.35 ] || { echo "Zu neue glibc verlangt: $neu"; exit 1; }
     install -m 755 "$ROOT/paket/start.sh" "$app/alignator"
     install -m 755 "$ROOT/paket/angemeldete.sh" "$app/angemeldete.sh"
-    cp "$ROOT/README.md" "$app/LIESMICH.md"; cp "$ROOT/AENDERUNGEN.txt" "$app/"; cp "$ROOT/LICENSE" "$app/LICENSE"
+    cp "$ROOT/README.md" "$app/LIESMICH.md"; cp "$ROOT/AENDERUNGEN.txt" "$app/"; cp "$ROOT/LICENSE" "$ROOT/QUELLEN.md" "$app/"; cp -r "$ROOT/lizenzen" "$app/lizenzen"
     "$app/python/bin/python3" -I -m compileall -q -j 0 -s "$app" -p /opt/alignator "$lib" >/dev/null || true
     touch "$WORK/linux.fertig"
 }
@@ -153,6 +153,7 @@ bau_deb() {
     need dpkg-deb dpkg
     linux_baum
     local d="$WORK/deb"; system_baum "$d"; mkdir "$d/DEBIAN"
+    mkdir -p "$d/usr/share/doc/alignator"; ln -s /opt/alignator/QUELLEN.md "$d/usr/share/doc/alignator/copyright"
     cat > "$d/DEBIAN/control" <<EOT
 Package: alignator
 Version: $VERSION
@@ -275,6 +276,7 @@ win_python() { # Name, Plattform, Prüfsumme, Paketliste, pip-Plattform, Bits
     find "${lib:?}/site-packages/alignator/native" -type f ! -name "kern$6.dll" ! -name "libraw$6.dll" -delete
     cp "$ROOT/alignator/daten/alignator.ico" "$app/"
     sed 's/$/\r/' "$ROOT/README.md" > "$app/LIESMICH.txt"; sed 's/$/\r/' "$ROOT/AENDERUNGEN.txt" > "$app/AENDERUNGEN.txt"; sed 's/$/\r/' "$ROOT/LICENSE" > "$app/LICENSE.txt"
+    sed 's/$/\r/' "$ROOT/QUELLEN.md" > "$app/QUELLEN.txt"; cp -r "$ROOT/lizenzen" "$app/lizenzen"
 }
 
 bau_windows() {
@@ -306,7 +308,7 @@ bau_windows() {
             *) rm -rf "${q:?}/Qt5/plugins/$(basename "${d:?}")" ;;
         esac
     done
-    makensis -V2 -INPUTCHARSET UTF8 -DVERSION="$VERSION" -DSRC64="$WORK/win64" -DSRC32="$WORK/win32" \
+    makensis -V2 -INPUTCHARSET UTF8 -DVERSION="$VERSION" -DVERSION4="$(echo "$VERSION.0.0.0" | cut -d. -f1-4)" -DSRC64="$WORK/win64" -DSRC32="$WORK/win32" \
         -DOUT="$OUT/Alignator-$VERSION-Setup.exe" "$ROOT/paket/setup.nsi"
 }
 

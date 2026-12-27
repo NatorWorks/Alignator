@@ -9,7 +9,7 @@ OutFile "${OUT}"
 InstallDir "$LOCALAPPDATA\Programs\Alignator"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-VIProductVersion "${VERSION}.0.0"
+VIProductVersion "${VERSION4}"
 VIAddVersionKey /LANG=1031 "ProductName" "Alignator"
 VIAddVersionKey /LANG=1031 "FileDescription" "Alignator Setup"
 VIAddVersionKey /LANG=1031 "CompanyName" "Sascha Pape"
@@ -33,14 +33,22 @@ Section
     ExecWait '"$LOCALAPPDATA\Programs\Sternstapler\Deinstallieren.exe" /S'
   ${EndIf}
   ; alte Programmdateien entfernen, damit bei Updates nichts Veraltetes übrig bleibt
-  ClearErrors
-  ${If} ${FileExists} "$INSTDIR\python\pythonw.exe"
-    RMDir /r "$INSTDIR\python"
-  ${EndIf}
-  ${If} ${FileExists} "$INSTDIR\python\pythonw.exe"
-    MessageBox MB_ICONSTOP "Bitte Alignator zuerst beenden und das Setup erneut starten."
-    Abort
-  ${EndIf}
+  ; Erst umbenennen: Läuft Alignator noch, scheitert das, und die alte Fassung bleibt unbeschädigt
+  RMDir /r "$INSTDIR\python.alt"
+  StrCpy $3 0
+  ${While} ${FileExists} "$INSTDIR\python\pythonw.exe"
+    ClearErrors
+    Rename "$INSTDIR\python" "$INSTDIR\python.alt"
+    ${If} ${Errors}
+      IntOp $3 $3 + 1
+      ${If} $3 > 15
+        MessageBox MB_ICONSTOP "Bitte Alignator zuerst beenden und das Setup erneut starten." /SD IDOK
+        Abort
+      ${EndIf}
+      Sleep 1000
+    ${EndIf}
+  ${EndWhile}
+  RMDir /r "$INSTDIR\python.alt"
   SetOutPath "$INSTDIR"
   ${If} ${RunningX64}
     File /r "${SRC64}/*"
@@ -73,6 +81,8 @@ Section "Uninstall"
   Delete "$INSTDIR\LIESMICH.txt"
   Delete "$INSTDIR\AENDERUNGEN.txt"
   Delete "$INSTDIR\LICENSE.txt"
+  Delete "$INSTDIR\QUELLEN.txt"
+  RMDir /r "$INSTDIR\lizenzen"
   Delete "$INSTDIR\Deinstallieren.exe"
   RMDir "$INSTDIR"
   DeleteRegKey HKCU "${KEY}"

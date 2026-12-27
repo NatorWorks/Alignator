@@ -1,8 +1,12 @@
-numpy
-opencv-python-headless
-tifffile
-pillow
-certifi
-lensfunpy
-wgpu
-PySide6-Essentials
+# feste Stände: QUELLEN.md nennt zu genau diesen den Quellcode
+numpy==2.5.5
+opencv-python-headless==5.1.0.95
+tifffile==2026.12.12
+pillow==13.0.0
+certifi==2026.11.20
+lensfunpy==1.18.0
+wgpu==0.33.0
+rendercanvas==3.1.2
+cffi==2.1.1
+pycparser==3.12
+PySide6-Essentials==6.12.1

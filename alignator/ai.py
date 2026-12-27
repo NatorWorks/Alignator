@@ -100,6 +100,7 @@ def sky_probability(img):
         return None
     if path not in _nets:
         _nets[path] = cv2.dnn.readNetFromONNX(np.fromfile(path, np.uint8))
+    net = _nets[path]
     h, w = img.shape[:2]
     small = cv2.medianBlur(cv2.resize(img, (size, size), interpolation=cv2.INTER_AREA), 5)
     # Zwei Aufbereitungen mitteln: an Testbildern deutlich treffsicherer als eine
@@ -109,8 +110,8 @@ def sky_probability(img):
     for v in variants:
         x = (np.clip(v, 0, 1) * 255).astype(np.uint8).astype(np.float32)
         x = (x - np.float32([123.675, 116.28, 103.53])) / np.float32([58.395, 57.12, 57.375])
-        _nets[path].setInput(np.ascontiguousarray(x.transpose(2, 0, 1))[None])
-        y = np.squeeze(_nets[path].forward())
+        net.setInput(np.ascontiguousarray(x.transpose(2, 0, 1))[None])
+        y = np.squeeze(net.forward())
         out = out + (y[0] if y.ndim == 3 else y).copy() / len(variants)
     if large:  # das große Modell wird laut Autor auf 0..1 gespreizt
         span = float(out.max() - out.min())
@@ -124,12 +125,13 @@ def sky_probability(img):
 BROAD = os.path.join(os.path.dirname(__file__), "models", "himmel_breit.onnx")
 # eigenes Netz (tools/masken_training.py): lernt aus Bild und beiden Urteilen die genaue Kante
 FINE = os.path.join(os.path.dirname(__file__), "models", "vordergrund.onnx")
+LENS = os.path.join(os.path.dirname(__file__), "models", "lupe.onnx")  # bessert feine Stellen aus
 TILE = 512
 _lock = threading.Lock()  # ein Netz darf nur von einem Faden gleichzeitig benutzt werden
 
 
 def team_available():
-    return os.path.exists(BROAD) and os.path.exists(FINE) and os.path.exists(small_path())
+    return os.path.exists(BROAD) and os.path.exists(FINE) and os.path.exists(LENS) and os.path.exists(small_path())
 
 
 def _forward(path, x):
@@ -138,6 +140,12 @@ def _forward(path, x):
             _nets[path] = cv2.dnn.readNetFromONNX(np.fromfile(path, np.uint8))
         _nets[path].setInput(np.ascontiguousarray(x, np.float32))
         return np.squeeze(_nets[path].forward()).copy()
+
+
+def free():
+    """Gibt den Speicher aller Netze frei; beim nächsten Bedarf werden sie neu geladen."""
+    with _lock:
+        _nets.clear()
 
 
 def broad_probability(img):
@@ -156,12 +164,13 @@ def broad_probability(img):
 
 def tone(img):
     """Aufhellung, mit der das eigene Netz trainiert wurde."""
-    a = np.clip(img / max(float(np.percentile(img[::3, ::3], 99.5)), 1e-5), 0, 1)
+    a = np.divide(img, max(float(np.percentile(img[::3, ::3], 99.5)), 1e-5), dtype=np.float32)
+    np.clip(a, 0, 1, out=a)  # an Ort und Stelle: das Bild kann mehrere hundert MB groß sein
     m = float(np.clip(np.median(a[::3, ::3]), 1e-4, 0.999))
-    return (a ** np.float32(np.clip(np.log(0.4) / np.log(m), 0.15, 1.5))).astype(np.float32)
+    return np.power(a, np.float32(np.clip(np.log(0.4) / np.log(m), 0.15, 1.5)), out=a)
 
 
-def foreground_net(t, a, b, off):
+def foreground_net(t, a, b, off, net=None):
     """Eine Kachel 512x512: aufgehelltes Bild, zwei Urteile, Abstand zur Himmelsfarbe -> Himmel 0..1."""
     z = np.dstack([np.dstack([t, a, b]) * 2 - 1, np.clip(off, -1, 1) * 2]).astype(np.float32)
-    return _forward(FINE, z.transpose(2, 0, 1)[None])
+    return _forward(net or FINE, z.transpose(2, 0, 1)[None])

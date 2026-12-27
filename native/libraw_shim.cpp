@@ -19,6 +19,25 @@ struct Info {
     int32_t time[6]; // Aufnahmezeit: Jahr, Monat, Tag, Stunde, Minute, Sekunde
 };
 
+// Schneidet Randspalten ohne Bild weg, wie es der Kamerahersteller in der Datei vorgibt. LibRaw verschiebt dabei das
+// Farbmuster nicht mit, deshalb nur bei passendem Versatz.
+static void trim(LibRaw *r)
+{
+    libraw_data_t &d = r->imgdata;
+    const libraw_raw_inset_crop_t &c = d.sizes.raw_inset_crops[0];
+    if (!d.rawdata.raw_image || d.rawdata.ioparams.fuji_width || d.idata.is_foveon) return;
+    if (c.cleft == 0xffff || c.ctop == 0xffff || !c.cwidth || !c.cheight) return;
+    if (c.cleft < d.sizes.left_margin || c.ctop < d.sizes.top_margin
+        || c.cleft + c.cwidth > d.sizes.left_margin + d.sizes.width
+        || c.ctop + c.cheight > d.sizes.top_margin + d.sizes.height) return;
+    int x = c.cleft - d.sizes.left_margin, y = c.ctop - d.sizes.top_margin;
+    int step = d.idata.filters == 9 ? 6 : d.idata.filters > 1000 ? 2 : 1;
+    int black_y = d.color.cblack[4] ? d.color.cblack[4] : 1, black_x = d.color.cblack[5] ? d.color.cblack[5] : 1;
+    if (x % step || y % step || y % black_y || x % black_x) return;
+    if (step == 2 && r->COLOR(0, 0) != r->COLOR(y, x)) return; // Muster größer als 2x2
+    r->adjust_to_raw_inset_crop(1, 0.9f);
+}
+
 API LibRaw *lr_open(const char *utf8, int *error)
 {
     LibRaw *r = new (std::nothrow) LibRaw();
@@ -32,6 +51,7 @@ API LibRaw *lr_open(const char *utf8, int *error)
 #endif
     if (*error == LIBRAW_SUCCESS) *error = r->unpack();
     if (*error != LIBRAW_SUCCESS) { delete r; return 0; }
+    trim(r);
     return r;
 }
 API void lr_close(LibRaw *r) { delete r; }

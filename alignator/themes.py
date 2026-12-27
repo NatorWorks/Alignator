@@ -38,12 +38,23 @@ THEMES = {
     "aurora": _theme("Aurora", True, "#0b1412", "#11201c", "#1b302a", "#28443c", "#e3f1ec", "#87a89e", "#127a5c"),
     "nebel": _theme("Nebel", True, "#120f1a", "#1b1727", "#2a243b", "#3a3350", "#ece8f5", "#9d94b5", "#7a56d8"),
     "kupfer": _theme("Kupfer", True, "#16110d", "#201915", "#31261f", "#45362c", "#f3eae2", "#b09c8b", "#b0581c"),
+    "polarstern": _theme("Polarstern", True, "#0a1118", "#101a24", "#1a2937", "#28405a", "#e3eef7", "#86a0b8", "#17739c"),
+    "tuerkis": _theme("Türkis", True, "#07130f", "#0c1d1d", "#152f30", "#1f4647", "#def4f3", "#7fabaa", "#0f7a7d"),
+    "bernstein": _theme("Bernstein", True, "#14110a", "#1d1910", "#2d2718", "#423921", "#f6eed8", "#b3a57f", "#e0a526", "#1d1607"),
+    "magenta": _theme("Magenta", True, "#150c14", "#20131e", "#33202f", "#4a2f45", "#f7e8f3", "#b793ad", "#b8358c"),
+    "rubin": _theme("Rubin", True, "#150c0e", "#201316", "#331f24", "#4b2d34", "#f7e7ea", "#b8939a", "#c0344f"),
+    "moos": _theme("Moos", True, "#0f120a", "#181c10", "#272d1b", "#3a4328", "#edf1df", "#a0a986", "#546d1a"),
+    "schwarz": _theme("Tiefschwarz (OLED)", True, "#000000", "#070707", "#171717", "#2b2b2b", "#f2f2f2", "#9b9b9b", "#3d62e0"),
     "rotlicht": _theme("Rotlicht (Nachtsicht)", True, "#0a0000", "#120202", "#240606", "#3d0c0c", "#ff6b5e", "#cf564a", "#8f1414", "#ffd2cc"),
     "tageslicht": _theme("Tageslicht", False, "#eef1f6", "#fafbfd", "#e6eaf2", "#cbd2df", "#1b2130", "#596378", "#2f56d9"),
     "schiefer": _theme("Schiefer", False, "#ebedef", "#f7f8f9", "#e2e5e8", "#c7ccd1", "#1f2429", "#5a636c", "#44525f"),
     "salbei": _theme("Salbei", False, "#ebf1ec", "#f8fbf8", "#dfe9e1", "#c2d2c6", "#1b2a20", "#52665a", "#2b7048"),
     "lavendel": _theme("Lavendel", False, "#f0edf7", "#fbfafe", "#e6e1f3", "#cec6e3", "#241d36", "#635a7a", "#6844bd"),
     "sand": _theme("Sand", False, "#f4efe6", "#fdfaf4", "#ebe3d4", "#d5c9b3", "#2e2618", "#6b5f4a", "#93501a"),
+    "himmelblau": _theme("Himmelblau", False, "#e8f2f9", "#f8fcff", "#dcebf6", "#bdd5e6", "#12263a", "#4c667c", "#0f6ba8"),
+    "rose": _theme("Rosé", False, "#f8edf0", "#fffafb", "#f3e0e5", "#e0c4cc", "#33191f", "#775660", "#b23a5b"),
+    "mint": _theme("Mint", False, "#e8f5f1", "#f8fdfb", "#d9ede6", "#b9d8cd", "#112b24", "#4a695f", "#0d7262"),
+    "aprikose": _theme("Aprikose", False, "#fbf0e7", "#fffbf7", "#f6e3d3", "#e6c9b1", "#33200f", "#775c45", "#b04a12"),
 }
 DEFAULT_DARK, DEFAULT_LIGHT = "nachtblau", "tageslicht"
 

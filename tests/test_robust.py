@@ -220,3 +220,20 @@ def test_all_themes_are_readable():
         for a, b in ((t.text, t.side), (t.text, t.button), (t.text, t.selected), (t.muted, t.side),
                      (t.muted, t.back), (t.on_accent, t.accent)):
             assert themes.contrast(a, b) >= 4.5, (t.name, a, b)
+
+
+def test_mask_falls_back_when_memory_is_short(monkeypatch):
+    from alignator import sky
+    from test_milkyway import night
+    img = night()[0]
+    img = np.repeat(np.repeat(img, 3, 0), 3, 1)[:, :2400]
+    real, sizes = sky._tiles, []
+
+    def tiles(t, *rest):
+        sizes.append(max(t.shape))
+        if max(t.shape) > 1600:
+            raise MemoryError
+        return real(t, *rest)
+    monkeypatch.setattr(sky, "_tiles", tiles)
+    mask = sky.fine_mask(img.astype(np.float32))
+    assert mask.shape == img.shape[:2] and max(sizes) > 1600 and sizes[-1] <= 1600

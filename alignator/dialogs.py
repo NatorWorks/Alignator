@@ -13,7 +13,7 @@ from . import AUTHOR, COPYRIGHT, __version__, ai, config, denoise, handover, har
 from . import imageio as io
 from .i18n import tr
 from .qt import (QApplication, QCheckBox, QComboBox, QDesktopServices, QDialog, QDialogButtonBox,
-                 QFileDialog, QFormLayout, QGridLayout, QHBoxLayout, QImage, QLabel, QLineEdit, QListWidget, QMenu, QPixmap, QProgressBar, QPushButton, QSlider, QSpinBox, Qt, QThread,
+                 QFileDialog, QFormLayout, QGridLayout, QHBoxLayout, QImage, QLabel, QLineEdit, QListWidget, QMenu, QPixmap, QProgressBar, QPushButton, QSlider, QSpinBox, Qt, QThread, QTimer,
                  QUrl, QVBoxLayout, Signal)
 
 
@@ -155,13 +155,14 @@ Rot am Horizont als zu wenig. Die rechte Maustaste macht jeweils das Gegenteil. 
 """
 
 
-PARTS = """Enthält: Python (PSF), Qt (LGPLv3), OpenCV (Apache 2.0), numpy (BSD), LibRaw (LGPL 2.1), \
+PARTS = """Enthält: Python (PSF), Qt (LGPLv3), OpenCV (Apache 2.0) mit FFmpeg (LGPL 2.1), numpy (BSD), LibRaw (LGPL 2.1), \
 Lensfun (LGPLv3, Daten CC BY-SA 3.0), wgpu (MIT/Apache 2.0), tifffile (BSD), Pillow (MIT-CMU), das KI-Modell \
 „skyseg“ von xiongzhu666 (MIT), „BiSeNet“ von CoinCheung (MIT, trainiert mit COCO-Stuff) und eigene Netze \
 für Masken, Milchstraße und Entrauschen (trainiert u. a. mit CC0-Panoramen von Poly Haven und ambientCG). Teile des Programmcodes entstanden mit \
 KI-Unterstützung.
 
-Lizenz: GPL-3.0-or-later (Datei LICENSE im Programmordner)"""
+Lizenz: GPL-3.0-or-later (Datei LICENSE im Programmordner). Alle Lizenzen und Quellcode-Adressen: Datei QUELLEN \
+und Ordner lizenzen im Programmordner."""
 
 DONATE_TO = "sascha.pape@gmx.net"
 DONATE = """
@@ -912,62 +913,98 @@ class Updates(QDialog):
     def __init__(self, parent, settings, found=None):
         super().__init__(parent)
         self.setWindowTitle("Updates")
-        self.setMinimumWidth(500)
+        self.setMinimumWidth(540)
         self.settings, self.found, self.job = settings, found, None
-        v = QVBoxLayout(self)
-        v.addWidget(QLabel(f"Installiert: Alignator {__version__}, KI-Modell {updates.ai.model_version()}"))
+        self.again = False  # nach dem Schließen neu starten
+        v = spaced(QVBoxLayout(self), 12)
+        self.head = QLabel()
+        self.head.setObjectName("figure")
+        v.addWidget(self.head)
         self.text = QLabel()
         self.text.setWordWrap(True)
+        self.text.setTextFormat(Qt.PlainText)  # Texte aus dem Netz nie als HTML anzeigen
+        self.text.setTextInteractionFlags(Qt.TextSelectableByMouse)
         v.addWidget(self.text)
         self.bar = QProgressBar()
         self.bar.setRange(0, 1000)
         self.bar.setTextVisible(False)
         self.bar.hide()
         v.addWidget(self.bar)
-        form = QFormLayout()
+        self.program = QPushButton("Jetzt aktualisieren")
+        self.program.setObjectName("primary")
+        self.program.clicked.connect(lambda: self._install("program"))
+        self.restart = QPushButton("Alignator neu starten")
+        self.restart.setObjectName("primary")
+        self.restart.clicked.connect(self._restart)
+        self.restart.hide()
+        self.model = QPushButton("KI-Modell aktualisieren")
+        self.model.clicked.connect(lambda: self._install("model"))
+        for b in (self.program, self.restart, self.model):
+            v.addWidget(b)
+        self.check = QCheckBox("Bei jedem Start nach Updates suchen")
+        self.check.setChecked(settings["update_check"])
+        self.auto = QCheckBox("Updates automatisch einspielen")
+        self.auto.setToolTip("AppImage und Windows aktualisieren sich dann von selbst. Bei deb und rpm fragt das "
+                             "System vorher nach deinem Passwort.")
+        self.auto.setChecked(settings["update_auto"])
+        self.auto.setEnabled(self.check.isChecked())
+        self.check.toggled.connect(self.auto.setEnabled)
+        v.addWidget(self.check)
+        v.addWidget(self.auto)
+        row = spaced(QHBoxLayout())
+        label = QLabel("Quelle auf GitHub")
+        label.setObjectName("hint")
+        row.addWidget(label)
         self.repo = QLineEdit(settings["update_repo"] or updates.default_repo())
-        self.repo.setPlaceholderText("name/alignator")
-        form.addRow("GitHub-Projekt", self.repo)
-        self.auto = QCheckBox("Bei jedem Start nach Updates suchen")
-        self.auto.setChecked(settings["update_check"])
-        form.addRow("", self.auto)
-        v.addLayout(form)
+        self.repo.setPlaceholderText("name/projekt")
+        row.addWidget(self.repo, 1)
+        self.page = QPushButton("Im Browser öffnen")
+        self.page.clicked.connect(self._open_page)
+        row.addWidget(self.page)
+        v.addLayout(row)
         row = spaced(QHBoxLayout())
         self.search = QPushButton("Jetzt suchen")
         self.search.clicked.connect(self._search)
-        self.program = QPushButton("Programm aktualisieren")
-        self.program.clicked.connect(lambda: self._install("program"))
-        self.model = QPushButton("KI-Modell aktualisieren")
-        self.model.clicked.connect(lambda: self._install("model"))
-        for b in (self.search, self.program, self.model):
-            row.addWidget(b)
+        row.addWidget(self.search)
+        row.addStretch(1)
+        close = QPushButton("Schließen")
+        close.clicked.connect(self.accept)
+        row.addWidget(close)
         v.addLayout(row)
-        v.addWidget(_close_row(self))
         i18n.apply(self)
         self._show()
+        if found is None and updates.clean_repo(self.repo.text()):
+            QTimer.singleShot(0, self._search)  # wer das Fenster öffnet, will es wissen
 
     def _show(self):
-        f = self.found
-        self.program.setVisible(bool(f and f["program"]))
-        self.model.setVisible(bool(f and f["model"]))
-        if f is None:
+        f = self.found or {}
+        program, model = f.get("program"), f.get("model")
+        self.program.setVisible(bool(program))
+        self.model.setVisible(bool(model))
+        self.head.setText(tr(f"Alignator {program['version']} ist da" if program else f"Installiert: Alignator {__version__}"))
+        if self.found is None:
             self.text.setText(tr("Noch nicht gesucht." if self.repo.text() else
                               "Es ist noch keine Update-Adresse hinterlegt. Trage das GitHub-Projekt ein, in dem "
                               "die neuen Versionen veröffentlicht werden."))
             return
         lines = []
-        if f["program"]:
-            lines.append(f"Neue Programmversion: {f['program']['version']}")
-        if f["model"]:
-            lines.append(f"Neues KI-Modell: {f['model']['version']}")
-        self.text.setTextFormat(Qt.PlainText)  # Texte aus dem Netz nie als HTML anzeigen
-        notes = f["program"]["notes"] if f["program"] else ""
-        self.text.setText("\n".join(tr(x) for x in lines or ["Alles ist auf dem neuesten Stand."])
-                          + ("\n\n" + notes[:800] if notes else ""))
+        if program:
+            lines.append(f"Installiert ist Version {__version__}.")
+        elif f.get("newest"):
+            lines.append(f"Neueste Version auf GitHub: {f['newest']}")
+        if model:
+            lines.append(f"Neues KI-Modell: {model['version']}")
+        if f.get("note"):
+            lines.append(f["note"])
+        elif not program and not model:
+            lines.append("Alles ist auf dem neuesten Stand.")
+        notes = program["notes"] if program else ""
+        self.text.setText("\n".join(tr(x) for x in lines) + ("\n\n" + notes[:800] if notes else ""))
 
     def _busy(self, on):
-        for b in (self.search, self.program, self.model):
+        for b in (self.search, self.program, self.model, self.restart):
             b.setEnabled(not on)
+        self.bar.setValue(0)
         self.bar.setVisible(on)
 
     def _run(self, job, finished):
@@ -977,11 +1014,17 @@ class Updates(QDialog):
         self.job.done.connect(finished)
         self.job.start()
 
+    def _open_page(self):
+        repo = updates.clean_repo(self.repo.text())
+        if repo:
+            QDesktopServices.openUrl(QUrl(updates.PAGE.format(repo)))
+
     def _search(self):
         repo = updates.clean_repo(self.repo.text())
         if not repo:
             self.text.setText(tr("Bitte das GitHub-Projekt in der Form name/projekt eintragen."))
             return
+        self.text.setText(tr("Suche nach Updates …"))
 
         def finished(found, error):
             self._busy(False)
@@ -996,21 +1039,30 @@ class Updates(QDialog):
     def _install(self, what):
         info = self.found[what]
         install = updates.install_program if what == "program" else updates.install_model
+        self.text.setText(tr("Wird geladen und eingespielt …"))
 
         def finished(message, error):
             self._busy(False)
             if not error:
                 self.found[what] = None
-                self._show()
+                self.program.setVisible(bool(self.found.get("program")))
+                self.model.setVisible(bool(self.found.get("model")))
+                self.restart.setVisible(what == "program" and updates.package_kind() in ("windows", "appimage", "deb", "rpm"))
             self.text.setText(tr(error or message or "KI-Modell aktualisiert."))
 
         self._run(lambda progress, stopped: install(info, progress, stopped), finished)
+
+    def _restart(self):
+        self.again = True
+        self.accept()
 
     def done(self, code):
         if self.job and self.job.isRunning():
             self.job.stop = True
             self.job.wait()
-        self.settings["update_repo"] = updates.clean_repo(self.repo.text())
-        self.settings["update_check"] = self.auto.isChecked()
+        repo = updates.clean_repo(self.repo.text())
+        self.settings["update_repo"] = "" if repo == updates.default_repo() else repo
+        self.settings["update_check"] = self.check.isChecked()
+        self.settings["update_auto"] = self.auto.isChecked()
         config.save(self.settings)
         super().done(code)

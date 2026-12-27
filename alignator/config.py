@@ -2,7 +2,7 @@
 import json
 import os
 
-DEFAULTS = {"cores": 0, "gpu": False, "gpu_name": "", "ram_mb": 0, "update_check": True,
+DEFAULTS = {"cores": 0, "gpu": False, "gpu_name": "", "ram_mb": 0, "update_check": True, "update_auto": True,
             "update_repo": "", "auto_save": False, "save_format": "tif", "language": "", "theme": "nachtblau",
             "theme_dark": "nachtblau", "theme_light": "tageslicht", "temp_dir": "", "gpu_tested": "",
             "gpu_use": {}, "gpu_setup": "", "ai_team": True, "ai_learn": True, "converter": "", "converter_format": "dng",

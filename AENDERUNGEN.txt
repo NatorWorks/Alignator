@@ -2,8 +2,90 @@ ALIGNATOR - WAS SICH GEÄNDERT HAT
 Neueste Version zuerst.
 
 
-Version 2.1 (25.12.2026)
+Version 1.0 (27.12.2026)
 ------------------------
+
+- Erste öffentliche Version. Sie entspricht genau dem Entwicklungsstand 2.2.3, geändert ist nur die Versionsnummer.
+
+
+ENTWICKLUNGSSTÄNDE VOR DER VERÖFFENTLICHUNG
+===========================================
+
+
+Stand 2.2.3 (27.12.2026)
+------------------------
+
+- Behoben: Manche Kameras liefern in der RAW-Datei Randspalten ohne richtiges Bild mit, die OM-1 rechts zwölf dunkle.
+  Im fertigen Bild konnte dort ein schmaler Streifen bleiben, und die KI-Maske hielt ihn für Boden. Alignator schneidet
+  RAW-Bilder jetzt auf die Größe, die der Kamerahersteller in der Datei angibt (OM-1: 5184 x 3888 statt 5220 x 3912).
+  Alles innerhalb davon bleibt bis auf das letzte Bit gleich.
+- README mit Bildern.
+
+
+Stand 2.2.2 (26.12.2026)
+------------------------
+
+Am Programm selbst ändert sich nichts, es geht um die Weitergabe:
+- Neu: QUELLEN.md nennt alle enthaltenen Bibliotheken und KI-Modelle mit Version, Lizenz und Adresse des Quellcodes.
+- Neu: Der Ordner "lizenzen" enthält die bisher fehlenden Lizenztexte. Beides liegt auch in allen Paketen.
+- Neu: Zusatzerlaubnis in der Lizenz für OpenSSL, das unter Linux in OpenCV steckt.
+- Das Versionsfenster verweist auf diese Dateien und nennt jetzt auch FFmpeg.
+- Die Versionen der Bibliotheken sind beim Bauen festgelegt, damit die Angaben immer stimmen.
+
+
+Stand 2.2.1 (26.12.2026)
+------------------------
+
+- Der Knopf "Buy me a Coffee" zeigt nur noch eine Kaffeetasse. Beim Darüberfahren steht der Name dabei; das Fenster
+  dahinter ist unverändert.
+
+
+Stand 2.2 (26.12.2026)
+----------------------
+
+Updates
+- Behoben: In allen bisherigen Versionen war keine Adresse hinterlegt, deshalb fand die Suche nie etwas. Jetzt schaut
+  Alignator von selbst in https://github.com/NatorWorks/Alignator nach.
+- Neues Update-Fenster: sucht beim Öffnen, zeigt gefundene Version und Neuerungen, ein Knopf zum Aktualisieren, danach
+  einer zum Neustarten.
+- AppImage und Windows aktualisieren sich auf Wunsch ganz von selbst (abschaltbar). Bei Fedora, Debian, Ubuntu und
+  Mint fragt das System nach dem Passwort. Beim Flatpak lädt Alignator die Datei und zeigt den Befehl.
+- Die Version wird am Dateinamen des Pakets erkannt, der Name der Veröffentlichung auf GitHub ist egal.
+- Windows-Setup: wartet, bis Alignator beendet ist, bevor es Dateien ersetzt.
+- In README.md steht Schritt für Schritt, wie eine neue Version auf GitHub bereitgestellt wird.
+
+Aussehen
+- Elf neue Farbthemen, jetzt 22: Polarstern, Türkis, Bernstein, Magenta, Rubin, Moos, Tiefschwarz (OLED), Himmelblau,
+  Rosé, Mint, Aprikose.
+
+KI-Maske
+- Ein viertes Netz, die Lupe: Es ist nur für Kanten, Zweige, Drähte und Lücken da und wurde 11,5 Stunden an den
+  wirklichen Fehlern der ersten Runde trainiert.
+- Neues Übungsmaterial: berechnete kahle Bäume, Äste, Leitungen und Gitter, bei denen jeder Pixel bekannt ist, vor
+  1200 freien Panoramen (Poly Haven, ambientCG).
+- Gitter und Drähte vor dem Himmel werden nicht mehr als Staubband der Milchstraße gelöscht.
+
+Gemessen an 63 neuen Szenen, mit denen weder trainiert noch abgestimmt wurde (Version 2.1 -> 2.2):
+- Fehler im Mittel 1,7 % -> 1,3 %, typisch 0,3 % -> 0,2 %.
+- Schmale Lücken geschlossen: 21,1 % -> 15,4 %, klar erkennbare 11,3 % -> 7,0 %.
+- Zweige und Drähte übersehen: 9,2 % -> 11,5 %, klar erkennbare 6,2 % -> 7,0 %, also etwas schlechter. Die Hälfte der
+  klaren Fehler stammt aus einer Szene mit schwarzen Blättern vor schwarzem Himmel.
+An den 63 Szenen, nach denen abgestimmt wurde (2.1 -> 2.2):
+- Fehler im Mittel 1,9 % -> 1,0 %; klar erkennbare Zweige 4,2 % -> 3,2 %, klar erkennbare Lücken 8,3 % -> 8,5 %.
+Acht nächtliche Handyfotos: 1,1 % -> 0,9 % falsche Pixel.
+
+Arbeitsspeicher
+- Beim Stapeln und Maskieren entstehen weniger Kopien der Bilder. Reicht der Speicher für die feinste Maskenstufe
+  nicht, rechnet Alignator eine Stufe gröber, statt abzubrechen.
+- Bekannte Grenze: Unter 32-Bit-Windows reicht der Speicher für Aufnahmen mit 20 Megapixeln oft trotzdem nicht. Auf
+  64-Bit-Windows installiert das Setup von selbst die 64-Bit-Fassung, dort besteht das Problem nicht.
+
+Unverändert
+- Stapeln: ohne Maske bis auf das letzte Bit gleiches Ergebnis wie 2.1.
+
+
+Stand 2.1 (25.12.2026)
+----------------------
 
 Neu
 - Unter dem fertigen Bild stehen jetzt auch Kamera, Objektiv und verwendete Blende, soweit sie in den Dateien
@@ -35,8 +117,8 @@ Unverändert
 - Stapeln.
 
 
-Version 2.0 (25.12.2026)
-------------------------
+Stand 2.0 (25.12.2026)
+----------------------
 
 Alle drei eigenen KIs wurden neu trainiert, erstmals mit echten Landschaften: 1202 frei nutzbare
 360-Grad-Aufnahmen von Poly Haven und ambientCG (Lizenz CC0) und 266 echte Laubformen.
@@ -62,8 +144,8 @@ Unverändert
 - Stapeln, Bedienung und alle Einstellungen.
 
 
-Version 1.9.1 (24.12.2026)
---------------------------
+Stand 1.9.1 (24.12.2026)
+------------------------
 
 Geprüft
 - Wayland und X11 werden beide voll unterstützt: Menüs, Fenster, Maske malen, Mausrad, Regler, Zwischenablage
@@ -78,8 +160,8 @@ Behoben
 - Ohne grafische Sitzung erscheint eine verständliche Meldung statt eines Absturzes.
 
 
-Version 1.9 (24.12.2026)
-------------------------
+Stand 1.9 (24.12.2026)
+----------------------
 
 Neu
 - "Milchstraße hervorheben" wird von einer eigenen KI unterstützt. Sie erkennt, welcher Teil des
@@ -105,8 +187,8 @@ Unverändert
 - Stapeln und KI-Maske.
 
 
-Version 1.8 (24.12.2026)
-------------------------
+Stand 1.8 (24.12.2026)
+----------------------
 
 Geändert
 - Die Angabe "Programmierer" ist entfernt. Im Fenster "Version" steht jetzt "Ein Projekt von Sascha Pape"
@@ -122,8 +204,8 @@ Unverändert
 - Stapeln, KI-Maske und alle übrigen Funktionen.
 
 
-Version 1.7 (24.12.2026)
-------------------------
+Stand 1.7 (24.12.2026)
+----------------------
 
 Neu
 - Nach dem Stapeln erscheint unter dem Bild eine Anzeige: wie viele Bilder gestapelt wurden und wie lang
@@ -135,8 +217,8 @@ Unverändert
 - Stapeln, KI-Maske und alle übrigen Funktionen.
 
 
-Version 1.6 (24.12.2026)
-------------------------
+Stand 1.6 (24.12.2026)
+----------------------
 
 Verbessert
 - KI-Maske: Das eigene Netz ist fast doppelt so groß und wurde mit 1700 neuen, schwierigeren Szenen
@@ -168,36 +250,36 @@ Bekannte Grenzen
 - Mit genauer KI-Maske dauert das Stapeln etwa 2 Sekunden länger.
 
 
-Version 1.5 (23.12.2026)
-------------------------
+Stand 1.5 (23.12.2026)
+----------------------
 - Neu: Fenster "Exif-Daten" mit Kamera, Objektiv, ISO, Weißabgleich, Verschlusszeit und gesamter
   Belichtungszeit des gestapelten Bilds.
 - Neu: mehrere RAW-Konverter, Format je Programm einstellbar.
 - Verbessert: KI-Maske weiter trainiert, einzelne Seile und Äste, kleine Himmelslücken bleiben offen.
 - Geändert: Spendenknopf heißt "Buy me a Coffee".
 
-Version 1.4 (23.12.2026)
-------------------------
+Stand 1.4 (23.12.2026)
+----------------------
 - Neu: Mehrere KIs bestimmen gemeinsam die Himmelsmaske (Menüpunkt "KI-Maske: höchste Genauigkeit").
 - Neu: Die KI lernt aus den eigenen Maskenkorrekturen.
 - Geändert: Milchstraße sanfter hervorgehoben, ohne sichtbare Maskenkante.
 - Geändert: mehr Abstand zwischen Knöpfen und Fortschrittsbalken.
 
-Version 1.3 (23.12.2026)
-------------------------
+Stand 1.3 (23.12.2026)
+----------------------
 - Behoben: Grafikkarte wurde unter Linux nicht benutzt. Karte und Prozessor arbeiten jetzt gemeinsam.
 - Behoben: Dateiauswahl für den RAW-Konverter war auf hellem Hintergrund nicht lesbar.
 
-Version 1.2 (23.12.2026)
-------------------------
+Stand 1.2 (23.12.2026)
+----------------------
 - Neu: Milchstraße bleibt beim Entfernen der Lichtverschmutzung erhalten und lässt sich hervorheben.
 - Neu: Übergabe des fertigen Bilds an den eigenen RAW-Konverter.
 - Neu: Knopf zum Laden aller KI-Inhalte.
 
-Version 1.1 (23.12.2026)
-------------------------
+Stand 1.1 (23.12.2026)
+----------------------
 - Neu: Farbthemen hell und dunkel, Englisch, KI-Entrauschen, aktuelle RAW-Formate, Spendenknopf, Flatpak.
 
-Version 1.0
------------
+Stand 1.0
+---------
 - Erste Version unter dem Namen Alignator (vorher Sternstapler).

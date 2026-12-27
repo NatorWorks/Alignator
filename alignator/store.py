@@ -12,7 +12,7 @@ import numpy as np
 def available_ram():
     """Freier Arbeitsspeicher in Byte; bei 32 Bit begrenzt durch den Adressraum."""
     free = memory_info()[1]
-    return min(free, 1 << 30) if sys.maxsize < 2 ** 32 else free
+    return min(free, 640 << 20) if sys.maxsize < 2 ** 32 else free
 
 
 def memory_info():

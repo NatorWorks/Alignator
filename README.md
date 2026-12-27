@@ -1,17 +1,38 @@
 <img width="1519" height="902" alt="Screenshot 2026-12-25 192745" src="https://github.com/user-attachments/assets/18b2971b-fd4c-40af-8220-8db16e70e2d6" />
-# Alignator 2.1
+
+# Alignator 1.0
 
 Astrofotos ausrichten und stapeln unter Linux und Windows. Ein Projekt von Sascha Pape, © 2026.
+
+## Bilder
+
+![Fertiges Bild: Landschaft mit Milchstraße aus fünf Aufnahmen](bilder/1-ergebnis.png)
+
+**KI-Maske:** Alignator erkennt selbst, was Himmel und was Vordergrund ist (rot).
+![KI-Maske auf Kran und Brücke](bilder/2-ki-maske.png)
+
+**Weniger Rauschen, keine Satellitenspuren:** Ausschnitt in voller Auflösung, links eine Aufnahme, rechts fünf gestapelt.
+![Vergleich einer Aufnahme mit dem gestapelten Bild](bilder/3-vergleich.png)
+
+![Kirschbaum unter der Milchstraße, acht Aufnahmen](bilder/4-kirschbaum.png)
+
+**22 Farbthemen,** hier sechs davon.
+![Sechs der Farbthemen](bilder/5-farbthemen.png)
+
+**Deutsch und Englisch,** ein Klick genügt.
+![Die Oberfläche auf Englisch](bilder/6-englisch.png)
 
 ## Installieren
 
 | System | Datei | So geht es |
 |---|---|---|
-| Fedora (64 Bit) | `Alignator-2.1-Fedora.rpm` | Doppelklick, "Installieren". Oder: `sudo dnf install ./Alignator-2.1-Fedora.rpm` |
-| Debian, Ubuntu, Mint (64 Bit) | `Alignator-2.1-Debian-Ubuntu-Mint.deb` | Doppelklick, "Installieren". Oder: `sudo apt install ./Alignator-2.1-Debian-Ubuntu-Mint.deb` |
-| Jedes Linux (64 Bit), ohne Installation | `Alignator-2.1-x86_64.AppImage` | Rechtsklick, Eigenschaften, "Als Programm ausführen" erlauben, Doppelklick |
-| Jedes Linux mit Flatpak (64 Bit) | `Alignator-2.1.flatpak` | `flatpak install --user ./Alignator-2.1.flatpak` (lädt die Laufzeit von Flathub nach) |
-| Windows 10/11 (32 und 64 Bit) | `Alignator-2.1-Setup.exe` | Doppelklick. Das Setup ist nicht signiert, daher warnt Windows: "Weitere Informationen", dann "Trotzdem ausführen" |
+| Fedora (64 Bit) | `Alignator-1.0-Fedora.rpm` | Doppelklick, "Installieren". Oder: `sudo dnf install ./Alignator-1.0-Fedora.rpm` |
+| Debian, Ubuntu, Mint (64 Bit) | `Alignator-1.0-Debian-Ubuntu-Mint.deb` | Doppelklick, "Installieren". Oder: `sudo apt install ./Alignator-1.0-Debian-Ubuntu-Mint.deb` |
+| Jedes Linux (64 Bit), ohne Installation | `Alignator-1.0-x86_64.AppImage` | Rechtsklick, Eigenschaften, "Als Programm ausführen" erlauben, Doppelklick |
+| Jedes Linux mit Flatpak (64 Bit) | `Alignator-1.0.flatpak` | `flatpak install --user ./Alignator-1.0.flatpak` (lädt die Laufzeit von Flathub nach) |
+| Windows 10/11 (32 und 64 Bit) | `Alignator-1.0-Setup.exe` | Doppelklick. Das Setup ist nicht signiert, daher warnt Windows: "Weitere Informationen", dann "Trotzdem ausführen" |
+
+Unter 32-Bit-Windows reicht der Speicher nur für kleinere Bilder, bei 20 Megapixeln oft nicht mehr.
 
 Mindestens nötig: Debian 12, Ubuntu 22.04, Mint 21. Unter Linux gibt es nur 64-Bit-Pakete. Der Vorgänger "Sternstapler" wird
 bei der Installation ersetzt.
@@ -43,10 +64,10 @@ das Bild unverändert. Ganz links = aus. Die Korrektur der Lichtverschmutzung sp
 `sudo dnf remove alignator` (Fedora) bzw. `sudo apt remove alignator` (Debian, Ubuntu, Mint). Unter Windows in den
 Einstellungen unter „Apps“.
 
-**KI-Maske: höchste Genauigkeit** (Menü ⋯): drei KIs bestimmen gemeinsam, was Himmel und was Vordergrund ist.
-Eine erkennt sicher die Flächen, eine zweite schärfer die Umrisse, das dritte, eigens dafür trainierte Netz
-führt beide zusammen und zieht die Kanten bis zur vollen Auflösung nach, am fertig gestapelten Boden. Auch
-selbst gemalte Masken werden so an die wahren Kanten gelegt. Ausgeschaltet arbeitet nur eine KI, schneller
+**KI-Maske: höchste Genauigkeit** (Menü ⋯): vier KIs bestimmen gemeinsam, was Himmel und was Vordergrund ist.
+Eine erkennt sicher die Flächen, eine zweite schärfer die Umrisse. Zwei eigens dafür trainierte Netze machen den Rest:
+Eines führt beide Urteile zusammen, das andere arbeitet wie eine Lupe und zieht Zweige, Drähte und Lücken bis zur
+vollen Auflösung nach, am fertig gestapelten Boden. Auch selbst gemalte Masken werden so an die wahren Kanten gelegt. Ausgeschaltet arbeitet nur eine KI, schneller
 und gröber.
 
 **KI lernt aus meinen Maskenkorrekturen** (Menü ⋯): Wird die KI-Maske mit dem Pinsel verbessert und dann
@@ -67,7 +88,7 @@ Belichtungszeit ist. „Bilder anzeigen“ listet jede Aufnahme auf, nicht verwe
 und des gestapelten Bilds, dazu die gesamte Belichtungszeit aller verwendeten Aufnahmen. Die Farbtemperatur ist
 aus den Kameradaten berechnet und kann etwas von der Anzeige anderer Programme abweichen.
 
-**Aussehen und Sprache** (untere Leiste): Hell/Dunkel, elf Farbthemen, Deutsch/Englisch.
+**Aussehen und Sprache** (untere Leiste): Hell/Dunkel, 22 Farbthemen, Deutsch/Englisch.
 
 **KI-Inhalte laden und installieren** (Knopf unter "Version"): lädt die große Himmelserkennung (176 MB, MIT,
 von huggingface.co/JianyuanWang/skyseg) mit Prüfsumme und Probelauf, dazu neuere KI-Modelle aus dem eigenen
@@ -92,10 +113,28 @@ Debian/Ubuntu/Mint: `sudo apt install libvulkan1 mesa-vulkan-drivers`).
 Lensfun, nur bei RAW und nur, wenn eingeschaltet. Erkennt das Programm das Objektiv nicht, lässt es
 sich auswählen. Farbsäume werden nicht korrigiert. Unter 32-Bit-Windows nicht verfügbar.
 
-**Updates** (Menü ⋯): Alignator prüft beim Start die Veröffentlichungen eines GitHub-Projekts. Die
-Adresse wird im Update-Fenster eingetragen oder vor dem Bauen in `alignator/daten/update.json`.
-Neue Pakete dort einfach als Dateien einer Veröffentlichung mit Versionsnummer (z. B. `v2.1`)
-hochladen; ein neues KI-Modell als `ki-modell-2.onnx`.
+**Updates** (Menü ⋯): Alignator schaut beim Start in die Veröffentlichungen von
+https://github.com/NatorWorks/Alignator. Gibt es dort eine neuere Version, lädt es das passende Paket, prüft die
+Prüfsumme und spielt es ein. Je nach Paket:
+
+| Paket | Was passiert |
+|---|---|
+| AppImage, Windows-Setup | geschieht von selbst; die neue Version läuft nach dem nächsten Start |
+| Fedora, Debian/Ubuntu/Mint | Alignator meldet das Update, das System fragt beim Einspielen nach dem Passwort |
+| Flatpak | die Datei landet unter "Downloads", dazu zeigt Alignator den Befehl zum Einspielen |
+
+Das Einspielen und die Suche beim Start lassen sich im Update-Fenster abschalten.
+
+### Eine neue Version bereitstellen
+
+1. Auf der GitHub-Seite rechts auf "Releases", dann "Draft a new release".
+2. Bei "Choose a tag" die Version eintragen, zum Beispiel `v1.1`, und "Create new tag" wählen.
+3. Die Pakete mit unveränderten Dateinamen hineinziehen (`Alignator-1.1-Fedora.rpm` und so weiter).
+   An den Namen erkennt Alignator Version und System. Dazu gehört immer auch der Quellcode derselben Version.
+4. "Publish release". Ein gespeicherter Entwurf ("draft") wird nicht gefunden.
+
+Ein neues KI-Modell lässt sich ebenso als `ki-modell-2.onnx` beilegen. In das Dateiverzeichnis des Projekts
+hochgeladene Pakete werden nicht gefunden, nur die an einer Veröffentlichung.
 
 Kommandozeile: `alignator --help`
 
@@ -106,7 +145,7 @@ Kommandozeile: `alignator --help`
 
 ## Flathub
 
-`Alignator-2.1.flatpak` ist zum eigenen Verteilen gedacht. Für die Aufnahme bei Flathub gelten Regeln
+`Alignator-1.0.flatpak` ist zum eigenen Verteilen gedacht. Für die Aufnahme bei Flathub gelten Regeln
 (https://docs.flathub.org/docs/for-app-authors/requirements): Das dortige Manifest darf keine von einer KI
 erzeugten Inhalte enthalten und muss selbst geschrieben werden, auch der Antrag samt Texten. KI-Anteile
 am Programm sind offenzulegen. Die Dateien in `paket/` sind deshalb nicht als Flathub-Einreichung gedacht.
@@ -120,14 +159,18 @@ KI-Unterstützung (Claude) geschrieben.
 
 Über jede Spende freut sich Sascha Pape: PayPal sascha.pape@gmx.net. Der Erlös fließt in dieses Projekt.
 
+## Lizenz und Fremdbestandteile
 
+Alignator: GPL 3 oder neuer (`LICENSE`), mit einer Zusatzerlaubnis für OpenSSL.
 
-## Fremdbestandteile
+**Quellcode zu den fertigen Paketen:** Der von Alignator liegt hier im Projekt. Woher der Quellcode der enthaltenen
+Bibliotheken (Qt, PySide6, PyQt5, OpenCV, FFmpeg, LibRaw, Lensfun und weitere) kommt, steht mit Version und Lizenz in
+[`QUELLEN.md`](QUELLEN.md). Die Lizenztexte liegen in [`lizenzen`](lizenzen).
 
 Python (PSF), Qt/PySide6 (LGPLv3), PyQt5 (GPLv3, nur 32-Bit-Windows), OpenCV (Apache 2.0), numpy (BSD),
 LibRaw (LGPL 2.1), zlib, libjpeg-turbo (IJG/BSD), Lensfun (LGPLv3, Daten CC BY-SA 3.0), wgpu (MIT/Apache 2.0),
 tifffile (BSD), Pillow (MIT-CMU), certifi (MPL 2.0), KI-Modell U²-Net-small von
 xiongzhu666 (MIT, siehe `alignator/models/LICENSE-skyseg.txt`), BiSeNetM von CoinCheung (MIT, siehe
-`alignator/models/LICENSE-bisenet.txt`, trainiert mit COCO-Stuff). Eigene Netze: Entrauschen, Vordergrund
+`alignator/models/LICENSE-bisenet.txt`, trainiert mit COCO-Stuff). Eigene Netze: Entrauschen, Vordergrund, Lupe
 sowie Milchstraße, trainiert mit berechneten Szenen und CC0-Panoramen von Poly Haven und ambientCG
 (`tools/ki_*.py`, `tools/masken_*.py`, `tools/milchstrasse_*.py`; Laubformen `tools/blaetter.npz` von ambientCG, CC0).

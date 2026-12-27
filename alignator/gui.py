@@ -11,8 +11,8 @@ from .qt import (QApplication, QBrush, QButtonGroup, QCheckBox, QColor, QComboBo
                  QDoubleSpinBox, QFileDialog, QFormLayout, QGraphicsScene, QGraphicsView,
                  QHBoxLayout, QIcon, QImage, QLabel, QListWidget, QListWidgetItem, QMainWindow, QMenu,
                  QMessageBox, QPainter, QPainterPath, QPen, QPixmap, QPlainTextEdit, QPointF,
-                 QProgressBar, QPushButton, QScrollArea, QSizePolicy, QSlider, QSpinBox, Qt, QThread,
-                 QT6, QTimer, QToolButton, QTranslator, QUrl, QVBoxLayout, QWidget, Signal, position)
+                 QProgressBar, QPushButton, QScrollArea, QSize, QSizePolicy, QSlider, QSpinBox, Qt,
+                 QThread, QT6, QTimer, QToolButton, QTranslator, QUrl, QVBoxLayout, QWidget, Signal, position)
 from . import AUTHOR, COPYRIGHT, ai, align, config, desktop, dialogs, handover, i18n, learning, lens, post, sky, themes, updates
 from . import imageio as io
 from .i18n import tr
@@ -41,6 +41,36 @@ def spaced(layout, gap=10):
     """Knöpfe nebeneinander sollen erkennbar getrennt stehen."""
     layout.setSpacing(gap)
     return layout
+
+
+def coffee_cup(colour):
+    """Kaffeetasse mit Dampf in der Schriftfarbe des Designs; gezeichnet, damit sie überall gleich aussieht."""
+    pix = QPixmap(80, 80)  # vierfach, scharf auch auf hochauflösenden Bildschirmen
+    pix.fill(Qt.transparent)
+    painter = QPainter(pix)
+    painter.setRenderHint(QPainter.Antialiasing)
+    painter.scale(4, 4)
+    pen = QPen(QColor(colour), 1.6)
+    pen.setCapStyle(Qt.RoundCap)
+    pen.setJoinStyle(Qt.RoundJoin)
+    painter.setPen(pen)
+    handle = QPainterPath(QPointF(14, 9.3))
+    handle.cubicTo(QPointF(19.6, 8.4), QPointF(19.6, 14.6), QPointF(13.4, 13.8))
+    painter.drawPath(handle)
+    for x in (5.6, 8.5, 11.4):
+        steam = QPainterPath(QPointF(x, 5.6))
+        steam.cubicTo(QPointF(x - 1.6, 4), QPointF(x + 1.6, 3), QPointF(x, 1.4))
+        painter.drawPath(steam)
+    cup = QPainterPath(QPointF(3, 8))
+    cup.lineTo(14, 8)
+    cup.lineTo(14, 12)
+    cup.cubicTo(QPointF(14, 17), QPointF(3, 17), QPointF(3, 12))
+    cup.closeSubpath()
+    painter.setBrush(QColor(colour))
+    painter.drawPath(cup)
+    painter.drawLine(QPointF(2, 18.8), QPointF(15, 18.8))
+    painter.end()
+    return QIcon(pix)
 
 
 class Text(QLabel):
@@ -239,6 +269,7 @@ class Window(QMainWindow):
         self.corrected = False  # Maske der KI wurde mit dem Pinsel geändert und noch nicht gelernt
         self.handed = {}        # Endung -> Datei, in der das fertige Bild schon liegt
         self.found_updates = found_updates
+        self.start_again = False
         self._build()
         self.set_preset("freeze")
         i18n.apply(self)
@@ -315,13 +346,32 @@ class Window(QMainWindow):
         self.gpu_action.blockSignals(False)
 
     def updates_found(self, found, error):
-        if found and (found["program"] or found["model"]):
-            self.found_updates = found
-            what = "Programmversion " + found["program"]["version"] if found["program"] else "neues KI-Modell"
-            self.status.setText(f"Update verfügbar: {what}. Menü ⋯, „Nach Updates suchen …“.")
+        if not found or not (found["program"] or found["model"]):
+            return
+        self.found_updates = found
+        program = found["program"]
+        what = "Programmversion " + program["version"] if program else "neues KI-Modell"
+        self.status.setText(f"Update verfügbar: {what}. Menü ⋯, „Nach Updates suchen …“.")
+        if not program or not self.config["update_auto"]:
+            return
+        if updates.silent():
+            def installed(message, error):
+                if not error:
+                    self.found_updates = None
+                    self.status.setText(f"Alignator {program['version']} ist eingespielt und startet beim nächsten Mal.")
+                self.logbox.appendPlainText(tr(error or message))
+
+            self.background(lambda progress, stopped: updates.install_program(program, progress, stopped), installed)
+        elif not self.files["lights"] and QApplication.activeModalWidget() is None:
+            self.show_updates()  # deb und rpm brauchen das Passwort, also fragen
 
     def show_updates(self):
-        dialogs.Updates(self, self.config, self.found_updates).exec()
+        d = dialogs.Updates(self, self.config, self.found_updates)
+        d.exec()
+        self.found_updates = d.found if d.found and (d.found["program"] or d.found["model"]) else None
+        if d.again:
+            self.start_again = True
+            self.close()
 
     # ---------- Aufbau ----------
     def _button(self, text, slot, tip="", checkable=False, name=""):
@@ -633,8 +683,11 @@ class Window(QMainWindow):
                                         "Switch to English")
         for w in (self.theme_button, self.colour_button, self.language_button):
             status.addWidget(w)
-        status.addWidget(self._button("Buy me a Coffee", lambda: dialogs.show_donate(self),
-                                      "Dieses Projekt unterstützen"))
+        self.coffee_button = self._button("", lambda: dialogs.show_donate(self), "Buy me a Coffee")
+        self.coffee_button.setAccessibleName("Buy me a Coffee")
+        self.coffee_button.setIconSize(QSize(20, 20))
+        self.coffee_button.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Ignored)  # so hoch wie die Nachbarn
+        status.addWidget(self.coffee_button)
         status.addWidget(self._button("Protokoll", lambda: self.logbox.setVisible(
             not self.logbox.isVisible())))
         right.addLayout(status)
@@ -692,6 +745,7 @@ class Window(QMainWindow):
         QApplication.instance().setPalette(themes.palette(self.config["theme"]))
         QApplication.instance().setStyleSheet(themes.stylesheet(self.config["theme"]))
         self.theme_button.setText("☀" if themes.get(self.config["theme"]).dark else "☾")
+        self.coffee_button.setIcon(coffee_cup(themes.get(self.config["theme"]).text))
 
     @staticmethod
     def qt_language():
@@ -1420,10 +1474,13 @@ class Window(QMainWindow):
             self.worker.stop.set()
             self.worker.wait()
         if not self.may_discard():
+            self.start_again = False
             event.ignore()
             return
         for j in list(self.jobs):
+            j.stop = True
             j.wait(5000)
+        updates.finish(self.start_again)
         event.accept()
 
 

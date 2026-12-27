@@ -425,6 +425,12 @@ class Window(QMainWindow):
         column.addWidget(scroll)
 
         head = spaced(QHBoxLayout())
+        logo = QLabel()
+        ratio = self.devicePixelRatioF()
+        pix = QPixmap(ICON).scaled(int(28 * ratio), int(28 * ratio), Qt.KeepAspectRatio, Qt.SmoothTransformation)
+        pix.setDevicePixelRatio(ratio)
+        logo.setPixmap(pix)
+        head.addWidget(logo)
         head.addWidget(self._label("Alignator", "title"))
         head.addStretch()
         version = self._button("Version", lambda: dialogs.show_version(self, ICON))
@@ -777,7 +783,7 @@ class Window(QMainWindow):
         new.gpu_note = self.gpu_note
         new.adopt(self)
         new.setGeometry(self.geometry())
-        new.show()
+        new.showMaximized() if self.isMaximized() else new.show()
         QApplication.instance().window = new
         QApplication.restoreOverrideCursor()
         self.saved = True
@@ -1509,7 +1515,7 @@ def _application():
 def run():
     app = _application()
     app.window = Window()
-    app.window.show()
+    app.window.showMaximized()
     desktop.first_start(app.window)
     return app.exec()
 

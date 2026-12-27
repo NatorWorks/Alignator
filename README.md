@@ -1,6 +1,6 @@
 <img width="1519" height="902" alt="Screenshot 2026-12-25 192745" src="https://github.com/user-attachments/assets/18b2971b-fd4c-40af-8220-8db16e70e2d6" />
 
-# Alignator 1.0
+# Alignator 1.0.1
 
 Astrofotos ausrichten und stapeln unter Linux und Windows. Ein Projekt von Sascha Pape, © 2026.
 
@@ -26,11 +26,11 @@ Astrofotos ausrichten und stapeln unter Linux und Windows. Ein Projekt von Sasch
 
 | System | Datei | So geht es |
 |---|---|---|
-| Fedora (64 Bit) | `Alignator-1.0-Fedora.rpm` | Doppelklick, "Installieren". Oder: `sudo dnf install ./Alignator-1.0-Fedora.rpm` |
-| Debian, Ubuntu, Mint (64 Bit) | `Alignator-1.0-Debian-Ubuntu-Mint.deb` | Doppelklick, "Installieren". Oder: `sudo apt install ./Alignator-1.0-Debian-Ubuntu-Mint.deb` |
-| Jedes Linux (64 Bit), ohne Installation | `Alignator-1.0-x86_64.AppImage` | Rechtsklick, Eigenschaften, "Als Programm ausführen" erlauben, Doppelklick |
+| Fedora (64 Bit) | `Alignator-1.0.1-Fedora.rpm` | Doppelklick, "Installieren". Oder: `sudo dnf install ./Alignator-1.0.1-Fedora.rpm` |
+| Debian, Ubuntu, Mint (64 Bit) | `Alignator-1.0.1-Debian-Ubuntu-Mint.deb` | Doppelklick, "Installieren". Oder: `sudo apt install ./Alignator-1.0.1-Debian-Ubuntu-Mint.deb` |
+| Jedes Linux (64 Bit), ohne Installation | `Alignator-1.0.1-x86_64.AppImage` | Rechtsklick, Eigenschaften, "Als Programm ausführen" erlauben, Doppelklick |
 | Jedes Linux mit Flatpak (64 Bit) | `Alignator-1.0.flatpak` | `flatpak install --user ./Alignator-1.0.flatpak` (lädt die Laufzeit von Flathub nach) |
-| Windows 10/11 (32 und 64 Bit) | `Alignator-1.0-Setup.exe` | Doppelklick. Das Setup ist nicht signiert, daher warnt Windows: "Weitere Informationen", dann "Trotzdem ausführen" |
+| Windows 10/11 (32 und 64 Bit) | `Alignator-1.0.1-Setup.exe` | Doppelklick. Das Setup ist nicht signiert, daher warnt Windows: "Weitere Informationen", dann "Trotzdem ausführen" |
 
 Unter 32-Bit-Windows reicht der Speicher nur für kleinere Bilder, bei 20 Megapixeln oft nicht mehr.
 

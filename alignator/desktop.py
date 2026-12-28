@@ -1,4 +1,6 @@
-"""Verknüpfungen auf Desktop, im Startmenü und in der Startleiste (Linux).
+"""Verknüpfungen auf Desktop und im Startmenü (Linux).
+
+In die Startleiste trägt sich Alignator nicht ein. Beim Entfernen verschwindet ein dort angehefteter Eintrag mit.
 
 Unter Windows legt Setup.exe die Verknüpfungen an.
 """
@@ -14,6 +16,7 @@ import threading
 
 NAME = "alignator.desktop"
 SYSTEM_ENTRY = "/usr/share/applications/" + NAME
+SYSTEM_ICON = "/usr/share/icons/hicolor/256x256/apps/alignator.png"
 HOME = os.path.expanduser("~")
 DATA = os.environ.get("XDG_DATA_HOME") or os.path.join(HOME, ".local", "share")
 CONFIG = os.environ.get("XDG_CONFIG_HOME") or os.path.join(HOME, ".config")
@@ -109,6 +112,10 @@ def install():
     elif os.path.exists(SYSTEM_ENTRY):
         with open(SYSTEM_ENTRY, encoding="utf-8") as f:
             text = f.read()
+        # Fester Pfad zum Symbol: Direkt nach der Installation kennt der Desktop den bloßen Namen noch nicht
+        # und zeigt sonst ein leeres Blatt.
+        if os.path.isfile(SYSTEM_ICON):
+            text = re.sub(r"^Icon=.*$", "Icon=" + SYSTEM_ICON, text, flags=re.M)
     else:
         return  # aus dem Quellcode gestartet
     folder = desktop_dir()
@@ -117,7 +124,6 @@ def install():
         _write(shortcut, text, 0o755)
         # GNOME/Cinnamon fragen sonst erst, ob dem Starter vertraut wird
         _run("gio", "set", shortcut, "metadata::trusted", "true")
-    _pin(True)
     _write(MARKER, "")
 
 
@@ -243,7 +249,7 @@ def _first_start(window):
         answer = QMessageBox.question(
             window, tr("Alignator einrichten?"),
             tr("Soll Alignator nach „Applications“ in deinem persönlichen Ordner kopiert und "
-            "im Startmenü, auf dem Desktop und in der Startleiste eingetragen werden?"))
+            "im Startmenü und auf dem Desktop eingetragen werden?"))
         if answer != QMessageBox.Yes:
             try:
                 _write(MARKER, "")

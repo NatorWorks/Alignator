@@ -443,7 +443,7 @@ Zu wenig freier Speicherplatz für Zwischendateien ({} GB nötig). Unter „Leis
 Zu wenig Speicher beim Stapeln. = Not enough memory while stacking.
 Zu viele Bilder. = Too many images.
 Alignator einrichten? = Set up Alignator?
-Soll Alignator nach „Applications“ in deinem persönlichen Ordner kopiert und im Startmenü, auf dem Desktop und in der Startleiste eingetragen werden? = Copy Alignator to “Applications” in your home folder and add it to the start menu, the desktop and the dock?
+Soll Alignator nach „Applications“ in deinem persönlichen Ordner kopiert und im Startmenü und auf dem Desktop eingetragen werden? = Copy Alignator to “Applications” in your home folder and add it to the start menu and the desktop?
 Fehler: {} = Error: {}
 """
 

@@ -1,6 +1,6 @@
 <img width="1519" height="902" alt="Screenshot 2026-12-25 192745" src="https://github.com/user-attachments/assets/18b2971b-fd4c-40af-8220-8db16e70e2d6" />
 
-# Alignator 1.0.1
+# Alignator 1.0.2
 
 Astrofotos ausrichten und stapeln unter Linux und Windows. Ein Projekt von Sascha Pape, © 2026.
 
@@ -26,20 +26,19 @@ Astrofotos ausrichten und stapeln unter Linux und Windows. Ein Projekt von Sasch
 
 | System | Datei | So geht es |
 |---|---|---|
-| Fedora (64 Bit) | `Alignator-1.0.1-Fedora.rpm` | Doppelklick, "Installieren". Oder: `sudo dnf install ./Alignator-1.0.1-Fedora.rpm` |
-| Debian, Ubuntu, Mint (64 Bit) | `Alignator-1.0.1-Debian-Ubuntu-Mint.deb` | Doppelklick, "Installieren". Oder: `sudo apt install ./Alignator-1.0.1-Debian-Ubuntu-Mint.deb` |
-| Jedes Linux (64 Bit), ohne Installation | `Alignator-1.0.1-x86_64.AppImage` | Rechtsklick, Eigenschaften, "Als Programm ausführen" erlauben, Doppelklick |
+| Fedora (64 Bit) | `Alignator-1.0.2-Fedora.rpm` | Doppelklick, "Installieren". Oder: `sudo dnf install ./Alignator-1.0.2-Fedora.rpm` |
+| Debian, Ubuntu, Mint (64 Bit) | `Alignator-1.0.2-Debian-Ubuntu-Mint.deb` | Doppelklick, "Installieren". Oder: `sudo apt install ./Alignator-1.0.2-Debian-Ubuntu-Mint.deb` |
+| Jedes Linux (64 Bit), ohne Installation | `Alignator-1.0.2-x86_64.AppImage` | Rechtsklick, Eigenschaften, "Als Programm ausführen" erlauben, Doppelklick |
 | Jedes Linux mit Flatpak (64 Bit) | `Alignator-1.0.flatpak` | `flatpak install --user ./Alignator-1.0.flatpak` (lädt die Laufzeit von Flathub nach) |
-| Windows 10/11 (32 und 64 Bit) | `Alignator-1.0.1-Setup.exe` | Doppelklick. Das Setup ist nicht signiert, daher warnt Windows: "Weitere Informationen", dann "Trotzdem ausführen" |
+| Windows 10/11 (32 und 64 Bit) | `Alignator-1.0.2-Setup.exe` | Doppelklick. Das Setup ist nicht signiert, daher warnt Windows: "Weitere Informationen", dann "Trotzdem ausführen" |
 
 Unter 32-Bit-Windows reicht der Speicher nur für kleinere Bilder, bei 20 Megapixeln oft nicht mehr.
 
 Mindestens nötig: Debian 12, Ubuntu 22.04, Mint 21. Unter Linux gibt es nur 64-Bit-Pakete. Der Vorgänger "Sternstapler" wird
 bei der Installation ersetzt.
 
-Verknüpfungen entstehen im Startmenü, auf dem Desktop und bei GNOME, Cinnamon und KDE auch in
-der Startleiste. Windows erlaubt Programmen das Anheften nicht: Alignator starten, Symbol unten
-rechts anklicken, "An Taskleiste anheften". Fedora mit GNOME zeigt ab Werk keine Desktop-Symbole.
+Verknüpfungen entstehen im Startmenü und auf dem Desktop. Wer Alignator in der Start- oder Taskleiste
+haben möchte: starten, das Symbol dort rechts anklicken und anheften. Fedora mit GNOME zeigt ab Werk keine Desktop-Symbole.
 
 Was sich je Version geändert hat, steht in `AENDERUNGEN.txt`.
 

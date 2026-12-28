@@ -2,6 +2,8 @@
 # Legt Verknüpfungen für gerade angemeldete Benutzer an (--einrichten) oder entfernt sie
 # (--entfernen). Läuft bei der Installation als root und wechselt je Benutzer die Rechte.
 # Wer nicht angemeldet ist, bekommt sie beim ersten Programmstart.
+# neues Symbol bekannt machen, bevor die Verknüpfungen entstehen
+[ "$1" = --einrichten ] && gtk-update-icon-cache -q -f /usr/share/icons/hicolor >/dev/null 2>&1
 for dir in /run/user/[1-9]*; do
     [ -S "$dir/bus" ] || continue
     uid="${dir##*/}"

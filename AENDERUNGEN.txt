@@ -2,12 +2,19 @@ ALIGNATOR - WAS SICH GEÄNDERT HAT
 Neueste Version zuerst.
 
 
+Version 1.0.2 (28.12.2026)
+--------------------------
+
+- Linux: Alignator heftet sich nicht mehr von selbst an die Startleiste an.
+- Linux: Die Verknüpfung auf dem Desktop zeigt jetzt das Symbol statt eines weißen Blattes.
+- Windows: Das Symbol der Verknüpfungen erscheint auch dann, wenn Windows sich ein leeres gemerkt hat.
+
+
 Version 1.0.1 (27.12.2026)
 --------------------------
 
 - Oben links steht jetzt vor dem Namen auch das Programmsymbol.
 - Das Fenster startet jetzt maximiert.
-- Windows: Die Verknüpfungen bekommen ihr Symbol auch dann, wenn Windows sich vorher ein leeres gemerkt hat.
 
 
 Version 1.0 (27.12.2026)

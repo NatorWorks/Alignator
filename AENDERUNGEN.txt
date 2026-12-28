@@ -7,6 +7,7 @@ Version 1.0.1 (27.12.2026)
 
 - Oben links steht jetzt vor dem Namen auch das Programmsymbol.
 - Das Fenster startet jetzt maximiert.
+- Windows: Die Verknüpfungen bekommen ihr Symbol auch dann, wenn Windows sich vorher ein leeres gemerkt hat.
 
 
 Version 1.0 (27.12.2026)

@@ -56,12 +56,14 @@ Section
     File /r "${SRC32}/*"
   ${EndIf}
   WriteUninstaller "$INSTDIR\Deinstallieren.exe"
-  CreateShortcut "$DESKTOP\Alignator.lnk" "$INSTDIR\python\pythonw.exe" "-I -m alignator" "$INSTDIR\alignator.ico"
-  CreateShortcut "$SMPROGRAMS\Alignator.lnk" "$INSTDIR\python\pythonw.exe" "-I -m alignator" "$INSTDIR\alignator.ico"
+  ; Eigener Name für das Symbol der Verknüpfungen: Windows hat sich zum alten Pfad manchmal ein leeres Bild gemerkt
+  CopyFiles /SILENT "$INSTDIR\alignator.ico" "$INSTDIR\alignator-symbol.ico"
+  CreateShortcut "$DESKTOP\Alignator.lnk" "$INSTDIR\python\pythonw.exe" "-I -m alignator" "$INSTDIR\alignator-symbol.ico"
+  CreateShortcut "$SMPROGRAMS\Alignator.lnk" "$INSTDIR\python\pythonw.exe" "-I -m alignator" "$INSTDIR\alignator-symbol.ico"
   WriteRegStr HKCU "${KEY}" "DisplayName" "Alignator"
   WriteRegStr HKCU "${KEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${KEY}" "Publisher" "Sascha Pape"
-  WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\alignator.ico"
+  WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\alignator-symbol.ico"
   WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Deinstallieren.exe"'
   WriteRegStr HKCU "${KEY}" "QuietUninstallString" '"$INSTDIR\Deinstallieren.exe" /S'
   WriteRegStr HKCU "${KEY}" "InstallLocation" "$INSTDIR"
@@ -69,6 +71,7 @@ Section
   WriteRegDWORD HKCU "${KEY}" "EstimatedSize" $0
   WriteRegDWORD HKCU "${KEY}" "NoModify" 1
   WriteRegDWORD HKCU "${KEY}" "NoRepair" 1
+  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0x1000, p 0, p 0)'   ; Symbole neu laden
 SectionEnd
 
 Section "Uninstall"
@@ -78,6 +81,7 @@ Section "Uninstall"
     RMDir /r "$INSTDIR\python"
   ${EndIf}
   Delete "$INSTDIR\alignator.ico"
+  Delete "$INSTDIR\alignator-symbol.ico"
   Delete "$INSTDIR\LIESMICH.txt"
   Delete "$INSTDIR\AENDERUNGEN.txt"
   Delete "$INSTDIR\LICENSE.txt"
